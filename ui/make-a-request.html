@@ -45,7 +45,9 @@
           <div id="device-options"></div>
 
           <div class="form-actions">
-            <button id="submit-request" type="button" class="btn btn-primary">Submit Request</button>
+            <button id="submit-request" type="button" class="btn btn-primary">
+              Submit Request
+            </button>
           </div>
 
           <p id="request-result" class="mt-4"></p>
@@ -109,14 +111,11 @@
 
       async function loadRequestOptions() {
         try {
-          const response = await fetch(
-            `http://localhost:5000/api/requests/options/${userId}`,
-            {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
+          const response = await fetch(`/api/requests/options/${userId}`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
             },
-          );
+          });
 
           if (!response.ok) {
             throw new Error("Unable to load request options.");
@@ -279,7 +278,7 @@
         try {
           submitButton.disabled = true;
 
-          const response = await fetch("http://localhost:5000/api/requests", {
+          const response = await fetch("/api/requests", {
             method: "POST",
 
             headers: {

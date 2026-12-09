@@ -48,11 +48,17 @@
 
           <div class="field">
             <label for="type">Type</label>
-            <input type="text" id="type" placeholder="e.g. employee, contractor" />
+            <input
+              type="text"
+              id="type"
+              placeholder="e.g. employee, contractor"
+            />
           </div>
 
           <div class="form-actions">
-            <button type="submit" id="createUserButton" class="btn btn-primary">Create User</button>
+            <button type="submit" id="createUserButton" class="btn btn-primary">
+              Create User
+            </button>
           </div>
         </form>
       </div>
@@ -99,7 +105,9 @@
 
           <div class="form-actions">
             <button type="submit" class="btn btn-primary">Save</button>
-            <button type="button" id="cancelEdit" class="btn btn-ghost">Cancel</button>
+            <button type="button" id="cancelEdit" class="btn btn-ghost">
+              Cancel
+            </button>
           </div>
         </form>
       </div>
@@ -118,15 +126,17 @@
         <p>Save this password. It will not be shown again.</p>
 
         <div class="form-actions">
-          <button type="button" id="dismissPassword" class="btn btn-primary">Dismiss</button>
+          <button type="button" id="dismissPassword" class="btn btn-primary">
+            Dismiss
+          </button>
         </div>
       </div>
     </main>
 
     <script>
-      const USERS_URL = "http://localhost:5000/api/users";
+      const USERS_URL = "/api/users";
 
-      const ROLES_URL = "http://localhost:5000/api/roles";
+      const ROLES_URL = "/api/roles";
 
       let roles = [];
 

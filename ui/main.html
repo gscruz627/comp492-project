@@ -375,14 +375,11 @@
 
       async function loadUserPoliciesAndModels() {
         try {
-          const policyRes = await fetch(
-            `http://localhost:5000/api/policies/user/${id}`,
-            {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
+          const policyRes = await fetch(`/api/policies/user/${id}`, {
+            headers: {
+              Authorization: `Bearer ${token}`,
             },
-          );
+          });
 
           if (!policyRes.ok) {
             throw new Error("Failed to load policies.");
@@ -391,14 +388,11 @@
           const policies = await policyRes.json();
           userPolicies = Array.isArray(policies) ? policies : [];
 
-          const modelRes = await fetch(
-            "http://localhost:5000/api/device-models",
-            {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
+          const modelRes = await fetch("/api/device-models", {
+            headers: {
+              Authorization: `Bearer ${token}`,
             },
-          );
+          });
 
           if (!modelRes.ok) {
             throw new Error("Failed to load device models.");
@@ -507,7 +501,7 @@
         };
 
         try {
-          const response = await fetch("http://localhost:5000/api/requests/", {
+          const response = await fetch("/api/requests/", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -612,7 +606,7 @@
 
       async function loadAdminDevices() {
         try {
-          const response = await fetch("http://localhost:5000/api/devices");
+          const response = await fetch("/api/devices");
 
           if (!response.ok) {
             throw new Error("Failed to load devices.");
@@ -647,9 +641,7 @@
 
       async function loadUserDevices() {
         try {
-          const response = await fetch(
-            `http://localhost:5000/api/devices?owner_id=${id}`,
-          );
+          const response = await fetch(`/api/devices?owner_id=${id}`);
 
           if (!response.ok) {
             throw new Error("Failed to load devices.");

@@ -20,11 +20,23 @@
         <form id="auth-form">
           <div class="field">
             <label for="email">Email</label>
-            <input type="email" id="email" name="email" required placeholder="you@example.com" />
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              placeholder="you@example.com"
+            />
           </div>
           <div class="field">
             <label for="password">Password</label>
-            <input type="password" id="password" name="password" required placeholder="••••••••" />
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              placeholder="••••••••"
+            />
           </div>
           <div class="form-actions">
             <button type="submit" class="btn btn-primary">Sign In</button>
@@ -50,20 +62,17 @@
         const password = document.getElementById("password").value;
 
         try {
-          const response = await fetch(
-            "http://localhost:5000/api/users/login",
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-
-              body: JSON.stringify({
-                email: email,
-                password: password,
-              }),
+          const response = await fetch("/api/users/login", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
             },
-          );
+
+            body: JSON.stringify({
+              email: email,
+              password: password,
+            }),
+          });
           const data = await response.json();
           localStorage.setItem("access-token", data.token);
           localStorage.setItem("id", data.user.id);

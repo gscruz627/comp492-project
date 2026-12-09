@@ -15,22 +15,48 @@
     <div class="auth-container">
       <div class="auth-card">
         <h2>Initial Setup</h2>
-        <p style="margin-bottom: var(--dms-space-6); font-size: var(--dms-text-sm);">Create the first admin account. You can create additional admins later.</p>
+        <p
+          style="
+            margin-bottom: var(--dms-space-6);
+            font-size: var(--dms-text-sm);
+          "
+        >
+          Create the first admin account. You can create additional admins
+          later.
+        </p>
 
         <form id="auth-form">
           <div class="field">
             <label for="username">Username</label>
-            <input type="text" id="username" name="username" required placeholder="Display name" />
+            <input
+              type="text"
+              id="username"
+              name="username"
+              required
+              placeholder="Display name"
+            />
           </div>
 
           <div class="field">
             <label for="name">Full Name</label>
-            <input type="text" id="name" name="name" required placeholder="Your name" />
+            <input
+              type="text"
+              id="name"
+              name="name"
+              required
+              placeholder="Your name"
+            />
           </div>
 
           <div class="field">
             <label for="email">Email (Used for login)</label>
-            <input type="email" id="email" name="email" required placeholder="admin@example.com" />
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              placeholder="admin@example.com"
+            />
           </div>
 
           <div class="field">
@@ -40,7 +66,12 @@
 
           <div class="field">
             <label for="confirm-password">Confirm Password</label>
-            <input type="password" id="confirm-password" name="confirm-password" required />
+            <input
+              type="password"
+              id="confirm-password"
+              name="confirm-password"
+              required
+            />
           </div>
 
           <div class="form-actions">
@@ -75,7 +106,7 @@
         }
 
         try {
-          const response = await fetch("http://localhost:5000/api/users", {
+          const response = await fetch("/api/users", {
             method: "POST",
 
             headers: {

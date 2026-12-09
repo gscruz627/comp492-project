@@ -42,7 +42,10 @@
 
           <div class="field">
             <label for="specs">Specs</label>
-            <textarea id="specs" placeholder="Optional hardware specs..."></textarea>
+            <textarea
+              id="specs"
+              placeholder="Optional hardware specs..."
+            ></textarea>
           </div>
 
           <div class="form-actions">
@@ -80,18 +83,24 @@
 
           <div class="form-actions">
             <button type="submit" class="btn btn-primary">Save Changes</button>
-            <button type="button" class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+            <button
+              type="button"
+              class="btn btn-ghost"
+              onclick="closeEditModal()"
+            >
+              Cancel
+            </button>
           </div>
         </form>
       </div>
     </main>
 
     <script>
-      const DEVICES_URL = "http://localhost:5000/api/devices";
+      const DEVICES_URL = "/api/devices";
 
-      const DEVICE_MODELS_URL = "http://localhost:5000/api/device-models";
+      const DEVICE_MODELS_URL = "/api/device-models";
 
-      const IMPORT_SOURCES_URL = "http://localhost:5000/api/import-sources";
+      const IMPORT_SOURCES_URL = "/api/import-sources";
 
       let deviceModels = [];
 

@@ -29,7 +29,7 @@
       <div class="card">
         <div class="card-title">Add Import Source</div>
 
-        <div class="field" style="max-width: 28rem;">
+        <div class="field" style="max-width: 28rem">
           <label for="sourceType">Source Type</label>
           <select id="sourceType" onchange="showConfiguration()">
             <option value="">Select a source</option>
@@ -42,8 +42,12 @@
         <div id="configuration" class="mt-6"></div>
 
         <div class="form-actions mt-4">
-          <button class="btn btn-primary" onclick="saveSource()">Save Source</button>
-          <button class="btn btn-secondary" onclick="testNewSource()">Test Connection</button>
+          <button class="btn btn-primary" onclick="saveSource()">
+            Save Source
+          </button>
+          <button class="btn btn-secondary" onclick="testNewSource()">
+            Test Connection
+          </button>
         </div>
 
         <p id="message" class="mt-4"></p>
@@ -51,7 +55,7 @@
     </main>
 
     <script>
-      const API_URL = "http://localhost:5000/api/import-sources";
+      const API_URL = "/api/import-sources";
 
       let editingSourceId = null;
       let configuredSources = [];
