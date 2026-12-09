@@ -49,14 +49,21 @@ app.register_blueprint(assignments_bp)
 app.register_blueprint(requests_bp)
 app.register_blueprint(policies_bp)
 app.register_blueprint(roles_bp)
-print("\n=== REGISTERED ROUTES ===")
-for rule in app.url_map.iter_rules():
-    print(rule, sorted(rule.methods))
+
+from flask import send_from_directory
+import os
+
+UI_FOLDER = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "ui")
+)
+
+@app.route("/ui/<path:filename>")
+def serve_ui(filename):
+    return send_from_directory(UI_FOLDER, filename)
+
 
 
 with app.app_context():
-    print("DATABASE:", db.engine.url)
-    print("DATABASE FILE:", db.engine.url.database)
     db.create_all()
 
     # Create default Admin role
