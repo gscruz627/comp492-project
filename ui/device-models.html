@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Device Models — DMS</title>
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+
+  <body>
+    <nav>
+      <h1>Device Management System</h1>
+      <ul>
+        <li><a href="./main.html">Dashboard</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <div class="page-header">
+        <h1>Device Models</h1>
+      </div>
+
+      <!-- New Device Model -->
+      <div class="card">
+        <div class="card-title">New Device Model</div>
+        <form id="deviceModelForm" class="form-full">
+          <div class="form-row">
+            <div class="field">
+              <label for="brand">Brand</label>
+              <input type="text" id="brand" required />
+            </div>
+            <div class="field">
+              <label for="model">Model</label>
+              <input type="text" id="model" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="image">Image URL</label>
+            <input type="text" id="image" placeholder="https://..." />
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="cpu">CPU</label>
+              <input type="text" id="cpu" />
+            </div>
+            <div class="field">
+              <label for="ram">RAM</label>
+              <input type="text" id="ram" />
+            </div>
+            <div class="field">
+              <label for="storage">Storage</label>
+              <input type="text" id="storage" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="deviceGroup">Device Group</label>
+            <select id="deviceGroup" required>
+              <option value="">Select a device group</option>
+            </select>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Create Device Model</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Existing Device Models -->
+      <div class="card">
+        <div class="card-title">Device Models</div>
+        <div id="deviceModelsList"></div>
+      </div>
+
+      <!-- Edit Device Model Popup -->
+      <div id="editModal" hidden>
+        <h2>Edit Device Model</h2>
+
+        <form id="editForm" class="form-full">
+          <input type="hidden" id="editId" />
+
+          <div class="form-row">
+            <div class="field">
+              <label for="editBrand">Brand</label>
+              <input type="text" id="editBrand" required />
+            </div>
+            <div class="field">
+              <label for="editModel">Model</label>
+              <input type="text" id="editModel" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="editImage">Image URL</label>
+            <input type="text" id="editImage" />
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="editCpu">CPU</label>
+              <input type="text" id="editCpu" />
+            </div>
+            <div class="field">
+              <label for="editRam">RAM</label>
+              <input type="text" id="editRam" />
+            </div>
+            <div class="field">
+              <label for="editStorage">Storage</label>
+              <input type="text" id="editStorage" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="editDeviceGroup">Device Group</label>
+            <select id="editDeviceGroup" required>
+              <option value="">Select a device group</option>
+            </select>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" id="cancelEdit" class="btn btn-ghost">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <script>
+      const DEVICE_MODELS_URL = "http://localhost:5000/api/device-models";
+
+      const DEVICE_GROUPS_URL = "http://localhost:5000/api/device-groups";
+
+      let deviceGroups = [];
+
+      /*
+       * Load everything when page opens
+       */
+      document.addEventListener("DOMContentLoaded", async function () {
+        await loadDeviceGroups();
+
+        await loadDeviceModels();
+      });
+
+      /*
+       * Load Device Groups
+       */
+      async function loadDeviceGroups() {
+        const response = await fetch(DEVICE_GROUPS_URL);
+
+        if (!response.ok) {
+          alert("Failed to load device groups.");
+          return;
+        }
+
+        deviceGroups = await response.json();
+
+        const select = document.getElementById("deviceGroup");
+
+        select.innerHTML = `
+          <option value="">Select a device group</option>
+        `;
+
+        deviceGroups.forEach((group) => {
+          const option = document.createElement("option");
+
+          option.value = group.id;
+          option.textContent = group.name;
+
+          select.appendChild(option);
+        });
+      }
+
+      /*
+       * Create Device Model
+       */
+      document
+        .getElementById("deviceModelForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const data = {
+            brand: document.getElementById("brand").value,
+
+            model: document.getElementById("model").value,
+
+            image: document.getElementById("image").value,
+
+            cpu: document.getElementById("cpu").value,
+
+            ram: document.getElementById("ram").value,
+
+            storage: document.getElementById("storage").value,
+
+            device_group_id: Number(
+              document.getElementById("deviceGroup").value,
+            ),
+          };
+
+          const response = await fetch(DEVICE_MODELS_URL, {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify(data),
+          });
+
+          if (!response.ok) {
+            const result = await response.json();
+
+            alert(result.message || "Failed to create device model.");
+
+            return;
+          }
+
+          /*
+           * Clear the form
+           */
+          document.getElementById("deviceModelForm").reset();
+
+          /*
+           * Reload models
+           */
+          await loadDeviceModels();
+        });
+
+      /*
+       * Load Device Models
+       */
+      async function loadDeviceModels() {
+        const response = await fetch(DEVICE_MODELS_URL);
+
+        if (!response.ok) {
+          alert("Failed to load device models.");
+
+          return;
+        }
+
+        const deviceModels = await response.json();
+
+        const list = document.getElementById("deviceModelsList");
+
+        list.innerHTML = "";
+
+        if (deviceModels.length === 0) {
+          list.innerHTML = "<p>No device models found.</p>";
+
+          return;
+        }
+
+        deviceModels.forEach((deviceModel) => {
+          const group = deviceGroups.find(
+            (group) => group.id === deviceModel.device_group_id,
+          );
+
+          const groupName = group ? group.name : "Unknown";
+
+          const item = document.createElement("div");
+
+          item.innerHTML = `
+
+            <h3>
+              ${deviceModel.brand}
+              ${deviceModel.model}
+            </h3>
+
+            ${
+              deviceModel.image
+                ? `
+                  <div>
+                    <img
+                      src="${deviceModel.image}"
+                      alt="${deviceModel.brand} ${deviceModel.model}"
+                      width="200"
+                    />
+                  </div>
+                `
+                : ""
+            }
+
+            <p>
+              <strong>Image:</strong>
+              ${deviceModel.image || "N/A"}
+            </p>
+
+            <p>
+              <strong>CPU:</strong>
+              ${deviceModel.cpu || "N/A"}
+            </p>
+
+            <p>
+              <strong>RAM:</strong>
+              ${deviceModel.ram || "N/A"}
+            </p>
+
+            <p>
+              <strong>Storage:</strong>
+              ${deviceModel.storage || "N/A"}
+            </p>
+
+            <p>
+              <strong>Device Group:</strong>
+              ${groupName}
+            </p>
+
+            <button
+              onclick='editDeviceModel(${JSON.stringify(deviceModel)})'>
+              Edit
+            </button>
+
+            <button
+              onclick="deleteDeviceModel(${deviceModel.id})">
+              Delete
+            </button>
+
+            <hr>
+
+          `;
+
+          list.appendChild(item);
+        });
+      }
+
+      /*
+       * Open Edit Popup
+       */
+      function editDeviceModel(deviceModel) {
+        document.getElementById("editId").value = deviceModel.id;
+
+        document.getElementById("editBrand").value = deviceModel.brand;
+
+        document.getElementById("editModel").value = deviceModel.model;
+
+        document.getElementById("editImage").value = deviceModel.image || "";
+
+        document.getElementById("editCpu").value = deviceModel.cpu || "";
+
+        document.getElementById("editRam").value = deviceModel.ram || "";
+
+        document.getElementById("editStorage").value =
+          deviceModel.storage || "";
+
+        /*
+         * Populate Device Group dropdown
+         */
+        const groupSelect = document.getElementById("editDeviceGroup");
+
+        groupSelect.innerHTML = `
+          <option value="">
+            Select a device group
+          </option>
+        `;
+
+        deviceGroups.forEach((group) => {
+          const option = document.createElement("option");
+
+          option.value = group.id;
+
+          option.textContent = group.name;
+
+          if (group.id === deviceModel.device_group_id) {
+            option.selected = true;
+          }
+
+          groupSelect.appendChild(option);
+        });
+
+        /*
+         * Show popup
+         */
+        document.getElementById("editModal").hidden = false;
+      }
+
+      /*
+       * Save Edited Device Model
+       */
+      document
+        .getElementById("editForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const id = document.getElementById("editId").value;
+
+          const data = {
+            brand: document.getElementById("editBrand").value,
+
+            model: document.getElementById("editModel").value,
+
+            image: document.getElementById("editImage").value,
+
+            cpu: document.getElementById("editCpu").value,
+
+            ram: document.getElementById("editRam").value,
+
+            storage: document.getElementById("editStorage").value,
+
+            device_group_id: Number(
+              document.getElementById("editDeviceGroup").value,
+            ),
+          };
+
+          const response = await fetch(`${DEVICE_MODELS_URL}/${id}`, {
+            method: "PUT",
+
+            headers: {
+              "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify(data),
+          });
+
+          if (!response.ok) {
+            const result = await response.json();
+
+            alert(result.message || "Failed to update device model.");
+
+            return;
+          }
+
+          /*
+           * Close popup
+           */
+          document.getElementById("editModal").hidden = true;
+
+          /*
+           * Refresh list
+           */
+          await loadDeviceModels();
+        });
+
+      /*
+       * Cancel Edit
+       */
+      document
+        .getElementById("cancelEdit")
+        .addEventListener("click", function () {
+          document.getElementById("editModal").hidden = true;
+        });
+
+      /*
+       * Delete Device Model
+       */
+      async function deleteDeviceModel(id) {
+        if (!confirm("Are you sure you want to delete this device model?")) {
+          return;
+        }
+
+        const response = await fetch(`${DEVICE_MODELS_URL}/${id}`, {
+          method: "DELETE",
+        });
+
+        if (!response.ok) {
+          const result = await response.json();
+
+          alert(result.message || "Failed to delete device model.");
+
+          return;
+        }
+
+        /*
+         * Refresh list
+         */
+        await loadDeviceModels();
+      }
+    </script>
+  </body>
+</html>

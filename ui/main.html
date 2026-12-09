@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Device Management System</title>
+    <link rel="stylesheet" href="./css/app.css" />
+    <style>
+      body {
+        margin: 0;
+        background: #f6f7fb;
+        color: #1f2937;
+      }
+
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 2rem;
+        background: #0f172a;
+        border-bottom: 1px solid #1f2937;
+        color: #ffffff;
+      }
+
+      nav h1 {
+        margin: 0;
+        color: #ffffff;
+        font-size: 1.5rem;
+      }
+
+      #nav-contents {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      #nav-contents li {
+        margin: 0;
+      }
+
+      #nav-contents a,
+      #nav-contents a:visited,
+      #nav-contents a:hover,
+      #nav-contents a:active {
+        color: #ffffff;
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      #admin-section {
+        display: none;
+      }
+
+      #user-section {
+        display: none;
+      }
+
+      .user-view {
+        min-height: calc(100vh - 80px);
+        display: flex;
+        flex-direction: column;
+        padding: 2rem;
+        background: #f6f7fb;
+      }
+
+      .user-view-header {
+        margin-bottom: 1.5rem;
+      }
+
+      .user-actions {
+        display: flex;
+        gap: 1rem;
+        margin: 1rem 0 2rem;
+        flex-wrap: wrap;
+      }
+
+      .action-btn {
+        border: none;
+        border-radius: 10px;
+        padding: 0.8rem 1.25rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s ease;
+      }
+
+      .action-btn:hover {
+        opacity: 0.92;
+      }
+
+      .action-btn.primary {
+        background: #2563eb;
+        color: white;
+      }
+
+      .action-btn.danger {
+        background: #dc2626;
+        color: white;
+      }
+
+      .request-form {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 1.25rem;
+        max-width: 520px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        display: none;
+      }
+
+      .request-form.visible {
+        display: block;
+      }
+
+      .request-form label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+      }
+
+      .request-form select,
+      .request-form button {
+        width: 100%;
+        padding: 0.8rem 0.9rem;
+        border-radius: 10px;
+        border: 1px solid #d1d5db;
+        margin-bottom: 1rem;
+        font-size: 1rem;
+      }
+
+      .request-form .submit-btn {
+        background: #111827;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        margin-top: 0.5rem;
+      }
+
+      .status-message {
+        min-height: 24px;
+        font-weight: 600;
+        margin-bottom: 1rem;
+      }
+
+      .status-message.success {
+        color: #166534;
+      }
+
+      .status-message.error {
+        color: #991b1b;
+      }
+
+      .device-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.5rem;
+      }
+
+      .device-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 1rem;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      }
+
+      .device-card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 12px;
+        margin-bottom: 0.75rem;
+        background: #eef2ff;
+      }
+
+      .device-card p {
+        margin: 0.35rem 0;
+      }
+
+      .device-card .device-model {
+        font-size: 1.1rem;
+        font-weight: 600;
+      }
+
+      .device-card .device-serial {
+        color: #4b5563;
+      }
+
+      @media (max-width: 768px) {
+        nav {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.5rem;
+        }
+
+        .user-view {
+          padding: 1rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav>
+      <h1>Device Management System</h1>
+
+      <ul id="nav-contents">
+        <li>
+          <a id="profile-link"></a>
+        </li>
+      </ul>
+    </nav>
+
+    <div id="login-message" style="padding: var(--dms-space-8)"></div>
+
+    <div id="admin-section">
+      <aside>
+        <h2>Management</h2>
+
+        <ul>
+          <li><a href="./devices.html">Devices</a></li>
+          <li><a href="./users.html">Users</a></li>
+          <li><a href="./requests.html">Requests</a></li>
+          <li><a href="./policies.html">Policies</a></li>
+          <li><a href="./assignments.html">Assignments</a></li>
+          <li><a href="./device-groups.html">Device Groups</a></li>
+          <li><a href="./device-models.html">Device Models</a></li>
+          <li><a href="./roles.html">User Roles</a></li>
+          <li><a href="./settings.html">Settings</a></li>
+        </ul>
+      </aside>
+
+      <section>
+        <h2>Dashboard</h2>
+
+        <div class="grid-3 mb-6">
+          <div class="stat-tile">
+            <span class="stat-label">Total Devices</span>
+            <span class="stat-value" id="total-devices">—</span>
+          </div>
+        </div>
+
+        <h3>Devices</h3>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Serial Number</th>
+                <th>Device Model</th>
+              </tr>
+            </thead>
+
+            <tbody id="device-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <main id="user-section" class="user-view" style="display: none">
+      <div class="user-view-header">
+        <h2 id="welcome-message">Your Devices</h2>
+      </div>
+
+      <div class="user-actions">
+        <button class="action-btn primary" id="new-request-btn" type="button">
+          New Request
+        </button>
+
+        <button
+          class="action-btn danger"
+          id="emergency-request-btn"
+          type="button"
+        >
+          Emergency Request
+        </button>
+      </div>
+
+      <div id="request-status" class="status-message"></div>
+
+      <div id="request-form" class="request-form">
+        <label for="policy-select">Available Policy</label>
+        <select id="policy-select"></select>
+
+        <label for="model-select">Available Device Model</label>
+        <select id="model-select"></select>
+
+        <button class="submit-btn" id="submit-request-btn" type="button">
+          Submit Request
+        </button>
+      </div>
+
+      <div id="device-list" class="device-grid"></div>
+    </main>
+
+    <script>
+      const token = localStorage.getItem("access-token");
+      const id = localStorage.getItem("id");
+      const name = localStorage.getItem("name");
+      const role = localStorage.getItem("role");
+      const navContents = document.getElementById("nav-contents");
+      const profileLink = document.getElementById("profile-link");
+      const adminSection = document.getElementById("admin-section");
+      const userSection = document.getElementById("user-section");
+      const loginMessage = document.getElementById("login-message");
+      const requestStatus = document.getElementById("request-status");
+      const policySelect = document.getElementById("policy-select");
+      const modelSelect = document.getElementById("model-select");
+      const requestForm = document.getElementById("request-form");
+
+      let userPolicies = [];
+      let deviceModels = [];
+      let currentRequestType = "new";
+
+      function setStatus(message, type = "success") {
+        requestStatus.textContent = message;
+        requestStatus.classList.remove("success", "error");
+        requestStatus.classList.add(type);
+      }
+
+      function isAdminUser() {
+        const userId = Number.parseInt(id, 10);
+        const roleValue = String(role || "")
+          .trim()
+          .toLowerCase();
+
+        if (["admin", "1", "2"].includes(roleValue)) {
+          return true;
+        }
+
+        if (!Number.isNaN(userId) && userId < 3) {
+          return true;
+        }
+
+        return false;
+      }
+
+      function getPolicyLabel(policy) {
+        if (!policy) return "";
+
+        if (typeof policy === "string") {
+          return policy.trim();
+        }
+
+        const value =
+          policy.device_group_name ??
+          policy.name ??
+          policy.policy_name ??
+          policy.policyName ??
+          policy.title ??
+          "";
+
+        return String(value).trim();
+      }
+
+      function getModelLabel(model) {
+        if (!model) return "";
+
+        const parts = [
+          model.brand,
+          model.cpu,
+          model.model_name,
+          model.name,
+          model.device_model_name,
+          model.type,
+        ].filter((value) => {
+          if (value === null || value === undefined) return false;
+          return String(value).trim() !== "";
+        });
+
+        return parts.join(" ").trim();
+      }
+
+      async function loadUserPoliciesAndModels() {
+        try {
+          const policyRes = await fetch(
+            `http://localhost:5000/api/policies/user/${id}`,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            },
+          );
+
+          if (!policyRes.ok) {
+            throw new Error("Failed to load policies.");
+          }
+
+          const policies = await policyRes.json();
+          userPolicies = Array.isArray(policies) ? policies : [];
+
+          const modelRes = await fetch(
+            "http://localhost:5000/api/device-models",
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            },
+          );
+
+          if (!modelRes.ok) {
+            throw new Error("Failed to load device models.");
+          }
+
+          const models = await modelRes.json();
+          deviceModels = Array.isArray(models) ? models : [];
+
+          populatePolicyDropdown();
+          populateModelDropdown();
+        } catch (error) {
+          console.error(error);
+          setStatus("Unable to load request options.", "error");
+        }
+      }
+
+      function populatePolicyDropdown() {
+        policySelect.innerHTML = "";
+
+        if (!userPolicies.length) {
+          const option = document.createElement("option");
+          option.value = "";
+          option.textContent = "";
+          policySelect.appendChild(option);
+          return;
+        }
+
+        userPolicies.forEach((policy) => {
+          const label = getPolicyLabel(policy);
+
+          if (!label) return;
+
+          const option = document.createElement("option");
+          option.value = policy.id;
+          option.textContent = label;
+          policySelect.appendChild(option);
+        });
+      }
+
+      function populateModelDropdown() {
+        modelSelect.innerHTML = "";
+
+        const selectedPolicyId = Number(policySelect.value);
+        const selectedPolicy = userPolicies.find(
+          (policy) => Number(policy.id) === selectedPolicyId,
+        );
+
+        const filteredModels = deviceModels.filter((model) => {
+          if (!selectedPolicy) return true;
+
+          const matchByGroup =
+            Number(model.device_group_id) ===
+            Number(selectedPolicy.device_group_id);
+
+          const matchByPolicy =
+            Number(model.policy_id) === selectedPolicyId ||
+            Number(model.policyId) === selectedPolicyId ||
+            Number(model.policy) === selectedPolicyId;
+
+          return matchByGroup || matchByPolicy;
+        });
+
+        if (!filteredModels.length) {
+          const option = document.createElement("option");
+          option.value = "";
+          option.textContent = "";
+          modelSelect.appendChild(option);
+          return;
+        }
+
+        filteredModels.forEach((model) => {
+          const label = getModelLabel(model);
+
+          if (!label) return;
+
+          const option = document.createElement("option");
+          option.value = model.id;
+          option.textContent = label;
+          modelSelect.appendChild(option);
+        });
+      }
+
+      policySelect.addEventListener("change", populateModelDropdown);
+
+      async function submitRequest(requestType) {
+        const policyId = Number(policySelect.value);
+        const modelId = Number(modelSelect.value);
+
+        if (!policyId || !modelId) {
+          setStatus("Please choose a policy and device model.", "error");
+          return;
+        }
+
+        const payload = {
+          user_id: Number(id),
+          policy_id: policyId,
+          device_model_id: modelId,
+          request_type: requestType,
+          type: requestType,
+          requestType: requestType,
+          priority: requestType === "emergency" ? "emergency" : "normal",
+          description:
+            requestType === "emergency"
+              ? "Emergency device request"
+              : "New device request",
+        };
+
+        try {
+          const response = await fetch("http://localhost:5000/api/requests/", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify(payload),
+          });
+
+          const responseText = await response.text();
+          let result = null;
+
+          try {
+            result = JSON.parse(responseText);
+          } catch {
+            result = { message: responseText };
+          }
+
+          if (!response.ok) {
+            throw new Error(result.message || "Request failed.");
+          }
+
+          setStatus(
+            requestType === "emergency"
+              ? "Emergency request submitted."
+              : "New request submitted.",
+            "success",
+          );
+
+          requestForm.classList.remove("visible");
+        } catch (error) {
+          console.error(error);
+          setStatus(
+            error.message || "Unable to submit request right now.",
+            "error",
+          );
+        }
+      }
+
+      document
+        .getElementById("new-request-btn")
+        .addEventListener("click", () => {
+          currentRequestType = "new";
+          requestForm.classList.add("visible");
+          loadUserPoliciesAndModels();
+        });
+
+      document
+        .getElementById("emergency-request-btn")
+        .addEventListener("click", () => {
+          currentRequestType = "emergency";
+          requestForm.classList.add("visible");
+          loadUserPoliciesAndModels();
+        });
+
+      document
+        .getElementById("submit-request-btn")
+        .addEventListener("click", () => {
+          submitRequest(currentRequestType);
+        });
+
+      if (token) {
+        profileLink.textContent = name;
+
+        const logoutItem = document.createElement("li");
+        const logoutLink = document.createElement("a");
+
+        logoutLink.href = "#";
+        logoutLink.textContent = "Logout";
+
+        logoutLink.addEventListener("click", function (event) {
+          event.preventDefault();
+
+          localStorage.removeItem("access-token");
+          localStorage.removeItem("name");
+          localStorage.removeItem("email");
+          localStorage.removeItem("id");
+          localStorage.removeItem("role");
+
+          window.location.href = "./login.html";
+        });
+
+        logoutItem.appendChild(logoutLink);
+        navContents.appendChild(logoutItem);
+
+        if (isAdminUser()) {
+          adminSection.style.display = "flex";
+          userSection.style.display = "none";
+          loadAdminDevices();
+        } else {
+          adminSection.style.display = "none";
+          userSection.style.display = "flex";
+          document.getElementById("welcome-message").textContent =
+            "Your Devices";
+          loadUserDevices();
+        }
+      } else {
+        loginMessage.innerHTML = `
+          <p>You are not logged in.</p>
+          <p><a href="./login.html">Login</a></p>
+        `;
+      }
+
+      async function loadAdminDevices() {
+        try {
+          const response = await fetch("http://localhost:5000/api/devices");
+
+          if (!response.ok) {
+            throw new Error("Failed to load devices.");
+          }
+
+          const devices = await response.json();
+
+          document.getElementById("total-devices").textContent = devices.length;
+
+          const tableBody = document.getElementById("device-table-body");
+          tableBody.innerHTML = "";
+
+          devices.forEach((device) => {
+            const row = document.createElement("tr");
+
+            const deviceCell = document.createElement("td");
+            deviceCell.textContent = device.serial_number;
+
+            const modelCell = document.createElement("td");
+            modelCell.textContent = device.model;
+
+            row.appendChild(deviceCell);
+            row.appendChild(modelCell);
+
+            tableBody.appendChild(row);
+          });
+        } catch (error) {
+          console.error(error);
+          document.getElementById("total-devices").textContent = "Error";
+        }
+      }
+
+      async function loadUserDevices() {
+        try {
+          const response = await fetch(
+            `http://localhost:5000/api/devices?owner_id=${id}`,
+          );
+
+          if (!response.ok) {
+            throw new Error("Failed to load devices.");
+          }
+
+          const devices = await response.json();
+
+          const deviceList = document.getElementById("device-list");
+          deviceList.innerHTML = "";
+
+          if (devices.length === 0) {
+            deviceList.innerHTML =
+              "<p>You currently have no devices assigned.</p>";
+            return;
+          }
+
+          devices.forEach((device) => {
+            const listItem = document.createElement("div");
+            listItem.className = "device-card";
+
+            if (device.image) {
+              const image = document.createElement("img");
+              image.src = device.image;
+              image.alt = device.model || "Device";
+              listItem.appendChild(image);
+            }
+
+            const model = document.createElement("p");
+            model.className = "device-model";
+            model.textContent = device.model || "";
+
+            if (!model.textContent) return;
+
+            const serial = document.createElement("p");
+            serial.className = "device-serial";
+            serial.textContent = `Serial: ${device.serial_number}`;
+
+            const specs = document.createElement("p");
+            specs.textContent = `Specs: ${device.specs || "N/A"}`;
+
+            listItem.appendChild(model);
+            listItem.appendChild(serial);
+            listItem.appendChild(specs);
+
+            deviceList.appendChild(listItem);
+          });
+        } catch (error) {
+          console.error(error);
+          document.getElementById("device-list").innerHTML =
+            "<p>Unable to load your devices.</p>";
+        }
+      }
+    </script>
+  </body>
+</html>

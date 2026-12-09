@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DMS - Login</title>
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+  <body>
+    <nav>
+      <h1>Device Management System</h1>
+      <ul>
+        <li><a href="/">Home</a></li>
+      </ul>
+    </nav>
+
+    <div class="auth-container">
+      <div class="auth-card">
+        <h2>Sign In</h2>
+        <form id="auth-form">
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required placeholder="you@example.com" />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required placeholder="••••••••" />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Sign In</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <footer></footer>
+    <script>
+      window.addEventListener("DOMContentLoaded", () => {
+        const token = localStorage.getItem("access-token");
+        if (token) {
+          window.location.href = "./index.html";
+        }
+      });
+
+      const form = document.getElementById("auth-form");
+
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+
+        try {
+          const response = await fetch(
+            "http://localhost:5000/api/users/login",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+
+              body: JSON.stringify({
+                email: email,
+                password: password,
+              }),
+            },
+          );
+          const data = await response.json();
+          localStorage.setItem("access-token", data.token);
+          localStorage.setItem("id", data.user.id);
+          localStorage.setItem("username", data.user.username);
+          localStorage.setItem("email", data.user.email);
+          localStorage.setItem("name", data.user.name);
+          localStorage.setItem("role", data.user.role_id);
+          localStorage.setItem("type", data.user.type);
+
+          window.location.href = "./main.html";
+        } catch (error) {
+          console.error(error);
+        }
+      });
+    </script>
+  </body>
+</html>

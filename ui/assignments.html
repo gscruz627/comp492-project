@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Assignments — DMS</title>
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+
+  <body>
+    <nav>
+      <h1>Device Management System</h1>
+      <ul>
+        <li><a href="./main.html">Dashboard</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <div class="page-header">
+        <h1>Assignments</h1>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Assign Device</div>
+        <form id="assignmentForm" class="form-full">
+          <div class="field">
+            <label for="user">User</label>
+            <select id="user" required>
+              <option value="">Select a user</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <p><strong>User Type:</strong> <span id="userType">—</span></p>
+            <p><strong>User Role:</strong> <span id="userRole">—</span></p>
+          </div>
+
+          <div class="field">
+            <label for="policy">Policy</label>
+            <select id="policy" required disabled>
+              <option value="">Select a user first</option>
+            </select>
+          </div>
+
+          <p><strong>Device Group:</strong> <span id="deviceGroup">—</span></p>
+
+          <div class="field">
+            <label for="device">Available Device</label>
+            <select id="device" required disabled>
+              <option value="">Select a policy first</option>
+            </select>
+          </div>
+
+          <div class="form-actions">
+            <button
+              type="submit"
+              id="assignButton"
+              class="btn btn-primary"
+              disabled
+            >
+              Assign Device
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Existing Assignments</div>
+        <div id="assignmentsList">
+          <p>Loading assignments...</p>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const API_URL = "http://localhost:5000/api";
+
+      let users = [];
+      let policies = [];
+      let devices = [];
+      let assignments = [];
+
+      document.addEventListener("DOMContentLoaded", async function () {
+        await loadUsers();
+        await loadAssignments();
+      });
+
+      /*
+       * USERS
+       */
+
+      async function loadUsers() {
+        try {
+          const response = await fetch(`${API_URL}/users`);
+
+          if (!response.ok) {
+            throw new Error("Failed to load users");
+          }
+
+          users = await response.json();
+
+          const select = document.getElementById("user");
+
+          select.innerHTML = `
+                    <option value="">
+                        Select a user
+                    </option>
+                `;
+
+          users.forEach(function (user) {
+            const option = document.createElement("option");
+
+            option.value = user.id;
+
+            option.textContent = `${user.name} (${user.username})`;
+
+            select.appendChild(option);
+          });
+        } catch (error) {
+          console.error(error);
+
+          document.getElementById("user").innerHTML = `<option value="">
+                        Unable to load users
+                    </option>`;
+        }
+      }
+
+      /*
+       * USER SELECTED
+       */
+
+      document
+        .getElementById("user")
+        .addEventListener("change", async function () {
+          const userId = Number(this.value);
+
+          resetPolicyAndDevice();
+
+          if (!userId) {
+            document.getElementById("userType").textContent = "-";
+
+            document.getElementById("userRole").textContent = "-";
+
+            return;
+          }
+
+          const user = users.find(function (user) {
+            return user.id === userId;
+          });
+
+          if (!user) {
+            return;
+          }
+
+          document.getElementById("userType").textContent = user.type || "None";
+
+          const roleName = await getRoleName(user.role_id);
+
+          document.getElementById("userRole").textContent = roleName;
+
+          await loadPoliciesForUser(userId);
+        });
+
+      /*
+       * GET ROLE NAME
+       */
+
+      async function getRoleName(roleId) {
+        try {
+          const response = await fetch(`${API_URL}/roles`);
+
+          if (!response.ok) {
+            return `Role #${roleId}`;
+          }
+
+          const roles = await response.json();
+
+          const role = roles.find(function (role) {
+            return role.id === roleId;
+          });
+
+          return role ? role.name : `Role #${roleId}`;
+        } catch (error) {
+          console.error(error);
+
+          return `Role #${roleId}`;
+        }
+      }
+
+      /*
+       * LOAD POLICIES FOR USER
+       */
+
+      async function loadPoliciesForUser(userId) {
+        const policySelect = document.getElementById("policy");
+
+        policySelect.disabled = true;
+
+        policySelect.innerHTML = `
+                <option value="">
+                    Loading policies...
+                </option>
+            `;
+
+        try {
+          const response = await fetch(`${API_URL}/policies/user/${userId}`);
+
+          if (!response.ok) {
+            throw new Error("Failed to load policies");
+          }
+
+          policies = await response.json();
+
+          policySelect.innerHTML = `
+                    <option value="">
+                        Select a policy
+                    </option>
+                `;
+
+          if (policies.length === 0) {
+            policySelect.innerHTML = `
+                        <option value="">
+                            No applicable policies
+                        </option>
+                    `;
+
+            return;
+          }
+
+          policies.forEach(function (policy) {
+            const option = document.createElement("option");
+
+            option.value = policy.id;
+
+            option.textContent =
+              `${policy.device_group_name} - ` +
+              `${policy.frequency} month replacement`;
+
+            policySelect.appendChild(option);
+          });
+
+          policySelect.disabled = false;
+        } catch (error) {
+          console.error(error);
+
+          policySelect.innerHTML = `
+                    <option value="">
+                        Unable to load policies
+                    </option>
+                `;
+        }
+      }
+
+      /*
+       * POLICY SELECTED
+       */
+
+      document
+        .getElementById("policy")
+        .addEventListener("change", async function () {
+          const policyId = Number(this.value);
+
+          resetDevice();
+
+          if (!policyId) {
+            return;
+          }
+
+          const policy = policies.find(function (policy) {
+            return policy.id === policyId;
+          });
+
+          if (!policy) {
+            return;
+          }
+
+          document.getElementById("deviceGroup").textContent =
+            policy.device_group_name;
+
+          await loadAvailableDevices(policyId);
+        });
+
+      /*
+       * LOAD AVAILABLE DEVICES
+       */
+
+      async function loadAvailableDevices(policyId) {
+        const deviceSelect = document.getElementById("device");
+
+        deviceSelect.disabled = true;
+
+        deviceSelect.innerHTML = `
+                <option value="">
+                    Loading available devices...
+                </option>
+            `;
+
+        try {
+          const response = await fetch(`${API_URL}/devices/policy/${policyId}`);
+
+          if (!response.ok) {
+            throw new Error("Failed to load devices");
+          }
+
+          devices = await response.json();
+
+          deviceSelect.innerHTML = `
+                    <option value="">
+                        Select an available device
+                    </option>
+                `;
+
+          if (devices.length === 0) {
+            deviceSelect.innerHTML = `
+                        <option value="">
+                            No available devices
+                        </option>
+                    `;
+
+            return;
+          }
+
+          devices.forEach(function (device) {
+            const option = document.createElement("option");
+
+            option.value = device.id;
+
+            option.textContent =
+              `${device.model} - ` + `${device.serial_number}`;
+
+            deviceSelect.appendChild(option);
+          });
+
+          deviceSelect.disabled = false;
+        } catch (error) {
+          console.error(error);
+
+          deviceSelect.innerHTML = `
+                    <option value="">
+                        Unable to load devices
+                    </option>
+                `;
+        }
+      }
+
+      /*
+       * DEVICE SELECTED
+       */
+
+      document.getElementById("device").addEventListener("change", function () {
+        const deviceId = Number(this.value);
+
+        document.getElementById("assignButton").disabled = !deviceId;
+      });
+
+      /*
+       * CREATE ASSIGNMENT
+       */
+
+      document
+        .getElementById("assignmentForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const userId = Number(document.getElementById("user").value);
+
+          const policyId = Number(document.getElementById("policy").value);
+
+          const deviceId = Number(document.getElementById("device").value);
+
+          if (!userId || !policyId || !deviceId) {
+            alert("Please select a user, policy, and device.");
+
+            return;
+          }
+
+          try {
+            const response = await fetch(`${API_URL}/assignments`, {
+              method: "POST",
+
+              headers: {
+                "Content-Type": "application/json",
+              },
+
+              body: JSON.stringify({
+                user_id: userId,
+                policy_id: policyId,
+                device_id: deviceId,
+              }),
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+              alert(result.message || "Failed to assign device.");
+
+              return;
+            }
+
+            alert("Device assigned successfully.");
+
+            document.getElementById("assignmentForm").reset();
+
+            resetPolicyAndDevice();
+
+            await loadAssignments();
+          } catch (error) {
+            console.error(error);
+
+            alert("Unable to assign device.");
+          }
+        });
+
+      /*
+       * EXISTING ASSIGNMENTS
+       */
+
+      async function loadAssignments() {
+        try {
+          const response = await fetch(`${API_URL}/assignments`);
+
+          if (!response.ok) {
+            throw new Error("Failed to load assignments");
+          }
+
+          assignments = await response.json();
+
+          displayAssignments();
+        } catch (error) {
+          console.error(error);
+
+          document.getElementById("assignmentsList").innerHTML =
+            "<p>Unable to load assignments.</p>";
+        }
+      }
+
+      async function displayAssignments() {
+        const container = document.getElementById("assignmentsList");
+
+        container.innerHTML = "";
+
+        if (assignments.length === 0) {
+          container.innerHTML = "<p>No assignments found.</p>";
+
+          return;
+        }
+
+        for (const assignment of assignments) {
+          const user = users.find(function (user) {
+            return user.id === assignment.user_id;
+          });
+
+          let device;
+
+          try {
+            const response = await fetch(
+              `${API_URL}/devices/${assignment.device_id}`,
+            );
+
+            if (response.ok) {
+              device = await response.json();
+            }
+          } catch (error) {
+            console.error(error);
+          }
+
+          const element = document.createElement("div");
+
+          element.innerHTML = `
+
+                    <h3>
+                        Assignment #${assignment.id}
+                    </h3>
+
+                    <p>
+                        <strong>User:</strong>
+                        ${
+                          user
+                            ? `${user.name} (${user.username})`
+                            : `User #${assignment.user_id}`
+                        }
+                    </p>
+
+                    <p>
+                        <strong>Device:</strong>
+                        ${
+                          device
+                            ? `${device.model_id} - ${device.serial_number}`
+                            : `Device #${assignment.device_id}`
+                        }
+                    </p>
+
+                    <button
+                        type="button"
+                        onclick="removeAssignment(${assignment.id})"
+                    >
+                        Remove Assignment
+                    </button>
+
+                    <hr>
+                `;
+
+          container.appendChild(element);
+        }
+      }
+
+      /*
+       * REMOVE ASSIGNMENT
+       */
+
+      async function removeAssignment(assignmentId) {
+        const confirmed = confirm(
+          "Are you sure you want to remove this assignment?",
+        );
+
+        if (!confirmed) {
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            `${API_URL}/assignments/${assignmentId}`,
+            {
+              method: "DELETE",
+            },
+          );
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            alert(result.message || "Failed to remove assignment.");
+
+            return;
+          }
+
+          await loadAssignments();
+        } catch (error) {
+          console.error(error);
+
+          alert("Unable to remove assignment.");
+        }
+      }
+
+      /*
+       * RESET POLICY AND DEVICE
+       */
+
+      function resetPolicyAndDevice() {
+        const policySelect = document.getElementById("policy");
+
+        policySelect.innerHTML = `
+                <option value="">
+                    Select a user first
+                </option>
+            `;
+
+        policySelect.disabled = true;
+
+        resetDevice();
+
+        document.getElementById("deviceGroup").textContent = "-";
+      }
+
+      /*
+       * RESET DEVICE
+       */
+
+      function resetDevice() {
+        const deviceSelect = document.getElementById("device");
+
+        deviceSelect.innerHTML = `
+                <option value="">
+                    Select a policy first
+                </option>
+            `;
+
+        deviceSelect.disabled = true;
+
+        document.getElementById("assignButton").disabled = true;
+      }
+    </script>
+  </body>
+</html>

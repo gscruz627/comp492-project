@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Make a Request — DMS</title>
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+
+  <body>
+    <nav>
+      <h1>Device Management System</h1>
+      <ul>
+        <li><a id="profile-link"></a></li>
+        <li><a href="./main.html">Home</a></li>
+        <li><a href="./my-requests.html">My Requests</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <div class="page-header">
+        <h1>Make a Request</h1>
+      </div>
+
+      <div id="loading">Loading...</div>
+
+      <div id="content" style="display: none">
+        <!-- CURRENT DEVICE -->
+        <div class="card">
+          <div class="card-title">Current Device</div>
+          <div id="current-device"></div>
+        </div>
+
+        <!-- STATUS -->
+        <div class="card">
+          <div class="card-title">Request Status</div>
+          <p id="status-message"></p>
+        </div>
+
+        <!-- REQUEST OPTIONS -->
+        <div class="card" id="request-section" style="display: none">
+          <div class="card-title">Select a Device</div>
+          <p>Select one of the devices allowed by your policy.</p>
+
+          <div id="device-options"></div>
+
+          <div class="form-actions">
+            <button id="submit-request" type="button" class="btn btn-primary">Submit Request</button>
+          </div>
+
+          <p id="request-result" class="mt-4"></p>
+        </div>
+      </div>
+
+      <a href="./main.html" class="back-link">← Back to Home</a>
+    </main>
+
+    <script>
+      const token = localStorage.getItem("access-token");
+
+      const userId = localStorage.getItem("id");
+
+      const name = localStorage.getItem("name");
+
+      const loading = document.getElementById("loading");
+
+      const content = document.getElementById("content");
+
+      const currentDevice = document.getElementById("current-device");
+
+      const statusMessage = document.getElementById("status-message");
+
+      const requestSection = document.getElementById("request-section");
+
+      const deviceOptions = document.getElementById("device-options");
+
+      const submitButton = document.getElementById("submit-request");
+
+      const requestResult = document.getElementById("request-result");
+
+      /*
+       * NOT LOGGED IN
+       */
+
+      if (!token || !userId) {
+        window.location.href = "./login.html";
+      }
+
+      /*
+       * PROFILE
+       */
+
+      document.getElementById("profile-link").textContent = name;
+
+      document.getElementById("profile-link").href =
+        `./profile.html?id=${userId}`;
+
+      /*
+       * DATA WE WILL SUBMIT
+       */
+
+      let selectedPolicyId = null;
+
+      let selectedDeviceModelId = null;
+
+      /*
+       * LOAD REQUEST OPTIONS
+       */
+
+      async function loadRequestOptions() {
+        try {
+          const response = await fetch(
+            `http://localhost:5000/api/requests/options/${userId}`,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            },
+          );
+
+          if (!response.ok) {
+            throw new Error("Unable to load request options.");
+          }
+
+          const data = await response.json();
+
+          loading.style.display = "none";
+
+          content.style.display = "block";
+
+          /*
+           * CURRENT DEVICE
+           */
+
+          if (data.has_device) {
+            currentDevice.innerHTML = `
+                        <p>
+                            <strong>Model:</strong>
+                            ${data.device.model}
+                        </p>
+
+                        <p>
+                            <strong>Serial Number:</strong>
+                            ${data.device.serial_number}
+                        </p>
+
+                        <p>
+                            <strong>Assigned:</strong>
+                            ${formatDate(data.assigned_at)}
+                        </p>
+                    `;
+          } else {
+            currentDevice.innerHTML =
+              "<p>You currently do not have a device assigned.</p>";
+          }
+
+          /*
+           * CAN REQUEST
+           */
+
+          if (data.can_request) {
+            statusMessage.textContent = "You are eligible to request a device.";
+
+            showDeviceOptions(data.replacement_policies);
+
+            return;
+          }
+
+          /*
+           * CAN REPLACE
+           */
+
+          if (data.can_replace) {
+            statusMessage.textContent =
+              "Your current device is eligible for replacement.";
+
+            showDeviceOptions(data.replacement_policies);
+
+            return;
+          }
+
+          /*
+           * HAS DEVICE BUT NOT ELIGIBLE
+           */
+
+          if (data.has_device) {
+            statusMessage.textContent =
+              "Your current device is not eligible for replacement yet.";
+
+            requestSection.style.display = "none";
+
+            return;
+          }
+
+          statusMessage.textContent = "You currently cannot request a device.";
+        } catch (error) {
+          console.error(error);
+
+          loading.textContent = error.message;
+        }
+      }
+
+      /*
+       * SHOW DEVICE OPTIONS
+       */
+
+      function showDeviceOptions(policies) {
+        requestSection.style.display = "block";
+
+        deviceOptions.innerHTML = "";
+
+        if (!policies || policies.length === 0) {
+          deviceOptions.innerHTML =
+            "<p>No devices are currently available under your policies.</p>";
+
+          submitButton.disabled = true;
+
+          return;
+        }
+
+        policies.forEach((policy) => {
+          const policySection = document.createElement("div");
+
+          const policyTitle = document.createElement("h4");
+
+          policyTitle.textContent = `${policy.device_group_name} - ${policy.frequency}`;
+
+          policySection.appendChild(policyTitle);
+
+          policy.devices.forEach((device) => {
+            const label = document.createElement("label");
+
+            const radio = document.createElement("input");
+
+            radio.type = "radio";
+
+            radio.name = "device";
+
+            radio.value = device.id;
+
+            radio.addEventListener("change", function () {
+              selectedPolicyId = policy.policy_id;
+
+              selectedDeviceModelId = device.id;
+            });
+
+            label.appendChild(radio);
+
+            label.appendChild(
+              document.createTextNode(` ${device.brand} ${device.model}`),
+            );
+
+            policySection.appendChild(label);
+
+            policySection.appendChild(document.createElement("br"));
+          });
+
+          deviceOptions.appendChild(policySection);
+        });
+      }
+
+      /*
+       * SUBMIT REQUEST
+       */
+
+      submitButton.addEventListener("click", async function () {
+        if (!selectedPolicyId) {
+          requestResult.textContent = "Please select a device.";
+
+          return;
+        }
+
+        if (!selectedDeviceModelId) {
+          requestResult.textContent = "Please select a device.";
+
+          return;
+        }
+
+        try {
+          submitButton.disabled = true;
+
+          const response = await fetch("http://localhost:5000/api/requests", {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json",
+
+              Authorization: `Bearer ${token}`,
+            },
+
+            body: JSON.stringify({
+              user_id: Number(userId),
+
+              device_model_id: selectedDeviceModelId,
+
+              policy_id: selectedPolicyId,
+
+              emergency: false,
+            }),
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.message || "Unable to create request.");
+          }
+
+          requestResult.textContent = "Request submitted successfully.";
+        } catch (error) {
+          console.error(error);
+
+          requestResult.textContent = error.message;
+
+          submitButton.disabled = false;
+        }
+      });
+
+      /*
+       * DATE FORMAT
+       */
+
+      function formatDate(dateString) {
+        if (!dateString) {
+          return "Unknown";
+        }
+
+        const date = new Date(dateString);
+
+        return date.toLocaleDateString();
+      }
+
+      /*
+       * START
+       */
+
+      loadRequestOptions();
+    </script>
+  </body>
+</html>

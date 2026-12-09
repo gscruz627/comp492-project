@@ -1,0 +1,249 @@
+/* =============================================================
+   LAYOUT — Shell, Nav, Sidebar, Main, Footer
+   ============================================================= */
+
+/* ---------------------------------------------------------------
+   TOP NAV
+--------------------------------------------------------------- */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  height: var(--dms-nav-height);
+  background-color: var(--dms-shell-bg);
+  color: var(--dms-shell-text);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--dms-space-4);
+  gap: var(--dms-space-6);
+  border-bottom: 1px solid var(--dms-shell-border);
+}
+
+nav h1 {
+  font-size: var(--dms-text-sm);
+  font-weight: 400;
+  color: var(--dms-shell-text);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+nav ul {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-1);
+  margin-left: auto;
+}
+
+nav ul li a,
+nav ul li a:visited {
+  display: flex;
+  align-items: center;
+  height: var(--dms-nav-height);
+  padding: 0 var(--dms-space-4);
+  font-size: var(--dms-text-sm);
+  color: var(--dms-shell-text);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: background-color var(--dms-transition), border-color var(--dms-transition);
+}
+
+nav ul li a:hover {
+  background-color: var(--dms-ghost);
+  color: var(--dms-shell-text);
+  text-decoration: none;
+}
+
+nav ul li a.active {
+  border-bottom-color: var(--dms-blue);
+}
+
+/* Nav back button area */
+nav a > button {
+  background: transparent;
+  border: 1px solid var(--dms-shell-border);
+  color: var(--dms-shell-text);
+  padding: var(--dms-space-1) var(--dms-space-4);
+  font-size: var(--dms-text-sm);
+  cursor: pointer;
+  transition: background-color var(--dms-transition);
+}
+nav a > button:hover {
+  background-color: var(--dms-ghost);
+}
+
+/* ---------------------------------------------------------------
+   PAGE SHELL  (admin layout: sidebar + content)
+--------------------------------------------------------------- */
+
+/* Admin section: aside + section side by side */
+#admin-section {
+  display: flex;
+  min-height: calc(100vh - var(--dms-nav-height));
+}
+
+/* ---------------------------------------------------------------
+   SIDEBAR / ASIDE
+--------------------------------------------------------------- */
+aside {
+  width: var(--dms-sidebar-width);
+  flex-shrink: 0;
+  background-color: var(--dms-sidebar-bg);
+  color: var(--dms-sidebar-text);
+  padding: var(--dms-space-6) 0;
+  min-height: calc(100vh - var(--dms-nav-height));
+  border-right: 1px solid var(--dms-shell-border);
+}
+
+aside h2 {
+  font-size: var(--dms-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dms-text-placeholder);
+  padding: 0 var(--dms-space-4) var(--dms-space-3);
+  margin-bottom: 0;
+}
+
+aside ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+aside ul li a,
+aside ul li a:visited {
+  display: block;
+  padding: var(--dms-space-3) var(--dms-space-4);
+  font-size: var(--dms-text-sm);
+  color: var(--dms-sidebar-text);
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  transition: background-color var(--dms-transition), color var(--dms-transition);
+}
+
+aside ul li a:hover {
+  background-color: var(--dms-sidebar-hover);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+aside ul li a.active {
+  background-color: var(--dms-sidebar-active-bg);
+  color: var(--dms-sidebar-active-text);
+  border-left-color: #78a9ff;
+}
+
+/* ---------------------------------------------------------------
+   MAIN CONTENT AREA
+--------------------------------------------------------------- */
+
+/* Generic <main> used for end-user pages and standalone pages */
+main {
+  padding: var(--dms-space-8);
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+/* Section inside the admin sidebar layout */
+#admin-section > section {
+  flex: 1;
+  padding: var(--dms-space-8);
+  overflow-x: auto;
+  min-width: 0; /* prevent flex children from overflowing */
+}
+
+/* ---------------------------------------------------------------
+   PAGE HEADING ROW
+--------------------------------------------------------------- */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--dms-space-4);
+  margin-bottom: var(--dms-space-8);
+  padding-bottom: var(--dms-space-4);
+  border-bottom: 1px solid var(--dms-border);
+}
+
+.page-header h1 {
+  font-size: var(--dms-text-3xl);
+  font-weight: 300;
+  color: var(--dms-text-primary);
+}
+
+/* ---------------------------------------------------------------
+   SECTION CARD
+--------------------------------------------------------------- */
+.card {
+  background-color: var(--dms-surface);
+  border: 1px solid var(--dms-border);
+  padding: var(--dms-space-6);
+  margin-bottom: var(--dms-space-6);
+}
+
+.card-title {
+  font-size: var(--dms-text-lg);
+  font-weight: 600;
+  margin-bottom: var(--dms-space-6);
+  padding-bottom: var(--dms-space-3);
+  border-bottom: 1px solid var(--dms-border);
+  color: var(--dms-text-primary);
+}
+
+/* ---------------------------------------------------------------
+   FOOTER
+--------------------------------------------------------------- */
+footer {
+  border-top: 1px solid var(--dms-border);
+  padding: var(--dms-space-6) var(--dms-space-8);
+  font-size: var(--dms-text-xs);
+  color: var(--dms-text-secondary);
+  background-color: var(--dms-surface);
+}
+
+/* ---------------------------------------------------------------
+   LANDING / INDEX page centered content
+--------------------------------------------------------------- */
+.landing-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - var(--dms-nav-height) - 3rem);
+  text-align: center;
+  padding: var(--dms-space-12) var(--dms-space-8);
+}
+
+.landing-hero h1 {
+  font-size: var(--dms-text-3xl);
+  font-weight: 300;
+  color: var(--dms-text-primary);
+  margin-bottom: var(--dms-space-4);
+}
+
+.landing-hero p {
+  font-size: var(--dms-text-lg);
+  color: var(--dms-text-secondary);
+  max-width: 40rem;
+  margin-bottom: var(--dms-space-8);
+}
+
+/* ---------------------------------------------------------------
+   RESPONSIVE: collapse sidebar on small screens
+--------------------------------------------------------------- */
+@media (max-width: 768px) {
+  #admin-section {
+    flex-direction: column;
+  }
+
+  aside {
+    width: 100%;
+    min-height: auto;
+    padding: var(--dms-space-4) 0;
+  }
+
+  main,
+  body > main {
+    padding: var(--dms-space-4);
+  }
+}

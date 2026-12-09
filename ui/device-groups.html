@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Device Groups — DMS</title>
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+
+  <body>
+    <nav>
+      <h1>Device Management System</h1>
+      <ul>
+        <li><a href="./main.html">Dashboard</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <div class="page-header">
+        <h1>Device Groups</h1>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Create Device Group</div>
+        <form id="device-group-form" class="form-full">
+          <div class="field">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" required />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Create Device Group</button>
+          </div>
+        </form>
+        <p id="message" class="mt-4"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Device Groups</div>
+        <ul id="device-groups"></ul>
+      </div>
+    </main>
+
+    <script>
+      const API_URL = "http://localhost:5000/api/device-groups";
+
+      /*
+       * Load all device groups when the page opens
+       */
+      window.addEventListener("DOMContentLoaded", async () => {
+        await loadDeviceGroups();
+      });
+
+      /*
+       * Get all device groups from the API
+       */
+      async function loadDeviceGroups() {
+        const list = document.getElementById("device-groups");
+
+        list.innerHTML = "<li>Loading...</li>";
+
+        try {
+          const response = await fetch(API_URL);
+
+          if (!response.ok) {
+            throw new Error("Failed to load device groups.");
+          }
+
+          const deviceGroups = await response.json();
+
+          list.innerHTML = "";
+
+          if (deviceGroups.length === 0) {
+            list.innerHTML = "<li>No device groups found.</li>";
+            return;
+          }
+
+          deviceGroups.forEach((deviceGroup) => {
+            const listItem = document.createElement("li");
+
+            /*
+             * Device group name
+             */
+            const name = document.createElement("span");
+            name.textContent = deviceGroup.name;
+
+            /*
+             * Edit button
+             */
+            const editButton = document.createElement("button");
+            editButton.textContent = "Edit";
+
+            editButton.addEventListener("click", () => {
+              editDeviceGroup(deviceGroup);
+            });
+
+            /*
+             * Delete button
+             */
+            const deleteButton = document.createElement("button");
+            deleteButton.textContent = "Delete";
+
+            deleteButton.addEventListener("click", () => {
+              deleteDeviceGroup(deviceGroup);
+            });
+
+            listItem.appendChild(name);
+            listItem.appendChild(document.createTextNode(" "));
+            listItem.appendChild(editButton);
+            listItem.appendChild(document.createTextNode(" "));
+            listItem.appendChild(deleteButton);
+
+            list.appendChild(listItem);
+          });
+        } catch (error) {
+          console.error(error);
+
+          list.innerHTML = "<li>Failed to load device groups.</li>";
+        }
+      }
+
+      /*
+       * Create a device group
+       */
+      const form = document.getElementById("device-group-form");
+
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const name = document.getElementById("name").value;
+        const message = document.getElementById("message");
+
+        try {
+          const response = await fetch(API_URL, {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify({
+              name: name,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            message.textContent =
+              data.message || "Failed to create device group.";
+            return;
+          }
+
+          message.textContent = "Device group created.";
+
+          form.reset();
+
+          await loadDeviceGroups();
+        } catch (error) {
+          console.error(error);
+
+          message.textContent = "Failed to create device group.";
+        }
+      });
+
+      /*
+       * Edit a device group
+       */
+      async function editDeviceGroup(deviceGroup) {
+        const listItem = event.currentTarget?.parentElement;
+
+        /*
+         * Ask for the new name using an input box.
+         */
+        const newName = prompt(
+          "Enter the new device group name:",
+          deviceGroup.name,
+        );
+
+        /*
+         * Cancel was pressed
+         */
+        if (newName === null) {
+          return;
+        }
+
+        /*
+         * Do not allow an empty name
+         */
+        if (newName.trim() === "") {
+          alert("Device group name cannot be empty.");
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_URL}/${deviceGroup.id}`, {
+            method: "PUT",
+
+            headers: {
+              "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify({
+              name: newName.trim(),
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            alert(data.message || "Failed to update device group.");
+            return;
+          }
+
+          await loadDeviceGroups();
+        } catch (error) {
+          console.error(error);
+
+          alert("Failed to update device group.");
+        }
+      }
+
+      /*
+       * Delete a device group
+       */
+      async function deleteDeviceGroup(deviceGroup) {
+        const confirmed = confirm(
+          `Are you sure you want to delete "${deviceGroup.name}"?`,
+        );
+
+        if (!confirmed) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_URL}/${deviceGroup.id}`, {
+            method: "DELETE",
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            alert(data.message || "Failed to delete device group.");
+            return;
+          }
+
+          await loadDeviceGroups();
+        } catch (error) {
+          console.error(error);
+
+          alert("Failed to delete device group.");
+        }
+      }
+    </script>
+  </body>
+</html>

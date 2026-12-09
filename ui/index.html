@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Device Management System</title>
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+  <body>
+    <nav>
+      <h1>Device Management System</h1>
+      <ul>
+        <li><a href="/login.html">Login</a></li>
+      </ul>
+    </nav>
+
+    <div class="landing-hero">
+      <h1>Device Management System</h1>
+      <p>A centralized platform to manage devices, users, policies, and assignments.</p>
+      <a href="./login.html"><button type="button" class="btn btn-primary">Get Started</button></a>
+    </div>
+
+    <footer>by Gustavo la Cruz, Saurav Khadka, Krish Patil 2026</footer>
+
+    <script>
+      window.addEventListener("DOMContentLoaded", () => {
+        if (localStorage.getItem("access-token")) {
+          window.location.href = "./main.html";
+        }
+      });
+    </script>
+  </body>
+</html>

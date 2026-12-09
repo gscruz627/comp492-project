@@ -1,0 +1,27 @@
+/* =============================================================
+   DMS — Application Stylesheet Entry Point
+   Imports all partials in dependency order.
+
+   Usage: <link rel="stylesheet" href="./css/app.css" />
+   ============================================================= */
+
+/* 1. Design tokens (CSS custom properties) */
+@import "./tokens.css";
+
+/* 2. Reset & base element styles */
+@import "./reset.css";
+
+/* 3. Page layout — nav, sidebar, main, footer */
+@import "./layout.css";
+
+/* 4. UI components — buttons, forms, inputs, selects */
+@import "./components.css";
+
+/* 5. Data tables */
+@import "./table.css";
+
+/* 6. Modal / overlay panels */
+@import "./modal.css";
+
+/* 7. Utilities — alerts, badges, item cards, helpers */
+@import "./utils.css";

@@ -1,0 +1,82 @@
+/* =============================================================
+   MODAL / OVERLAY
+   ============================================================= */
+
+/* Overlay backdrop */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: var(--dms-overlay-bg);
+  z-index: 300;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: var(--dms-space-12);
+}
+
+/* The floating panel */
+.modal,
+[id$="Modal"]:not([hidden]),
+[id$="modal"]:not([hidden]) {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 400;
+  background-color: var(--dms-surface);
+  border: 1px solid var(--dms-border);
+  box-shadow: var(--dms-shadow-lg);
+  width: min(90vw, 36rem);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: var(--dms-space-8);
+}
+
+/* For the devices.html modal which uses display:none toggle */
+#editModal:not([style*="display: none"]):not([hidden]) {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 400;
+  background-color: var(--dms-surface);
+  border: 1px solid var(--dms-border);
+  box-shadow: var(--dms-shadow-lg);
+  width: min(90vw, 36rem);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: var(--dms-space-8);
+}
+
+/* Modal header */
+.modal h2,
+[id$="Modal"] h2,
+[id$="modal"] h2 {
+  font-size: var(--dms-text-xl);
+  font-weight: 400;
+  margin-bottom: var(--dms-space-6);
+  padding-bottom: var(--dms-space-3);
+  border-bottom: 1px solid var(--dms-border);
+  color: var(--dms-text-primary);
+}
+
+/* Modal actions row */
+.modal-actions {
+  display: flex;
+  gap: var(--dms-space-3);
+  justify-content: flex-end;
+  margin-top: var(--dms-space-6);
+  padding-top: var(--dms-space-4);
+  border-top: 1px solid var(--dms-border);
+}
+
+/* Password modal — tight info box */
+#passwordModal {
+  width: min(90vw, 28rem);
+}
+
+#passwordModal input[readonly] {
+  font-family: var(--dms-font-mono);
+  font-size: var(--dms-text-sm);
+  background-color: var(--dms-bg);
+}

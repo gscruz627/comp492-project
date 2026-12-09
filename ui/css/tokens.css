@@ -1,0 +1,104 @@
+/* =============================================================
+   DESIGN TOKENS
+   Carbon-inspired palette, spacing, and typography scale.
+   ============================================================= */
+
+:root {
+  /* Brand / Shell */
+  --dms-shell-bg: #161616;
+  --dms-shell-text: #f4f4f4;
+  --dms-shell-border: #393939;
+
+  /* Backgrounds */
+  --dms-bg: #f4f4f4;
+  --dms-surface: #ffffff;
+  --dms-surface-2: #e8e8e8;
+  --dms-overlay-bg: rgba(0, 0, 0, 0.5);
+
+  /* Interactive / Primary */
+  --dms-blue: #0f62fe;
+  --dms-blue-hover: #0353e9;
+  --dms-blue-active: #002d9c;
+
+  /* Sidebar accent */
+  --dms-sidebar-bg: #262626;
+  --dms-sidebar-text: #c6c6c6;
+  --dms-sidebar-hover: #353535;
+  --dms-sidebar-active-bg: #0f62fe;
+  --dms-sidebar-active-text: #ffffff;
+
+  /* Danger */
+  --dms-danger: #da1e28;
+  --dms-danger-hover: #ba1b23;
+
+  /* Warning / Ghost */
+  --dms-ghost: #393939;
+  --dms-ghost-hover: #4c4c4c;
+
+  /* Success */
+  --dms-success-bg: #defbe6;
+  --dms-success-text: #044317;
+  --dms-success-border: #24a148;
+
+  /* Error */
+  --dms-error-bg: #fff1f1;
+  --dms-error-text: #750e13;
+  --dms-error-border: #da1e28;
+
+  /* Info */
+  --dms-info-bg: #edf5ff;
+  --dms-info-text: #003a6d;
+  --dms-info-border: #0f62fe;
+
+  /* Text */
+  --dms-text-primary: #161616;
+  --dms-text-secondary: #525252;
+  --dms-text-placeholder: #a8a8a8;
+  --dms-text-disabled: #c6c6c6;
+  --dms-text-on-dark: #f4f4f4;
+
+  /* Borders */
+  --dms-border: #e0e0e0;
+  --dms-border-strong: #8d8d8d;
+  --dms-focus-ring: #0f62fe;
+
+  /* Spacing scale */
+  --dms-space-1: 0.25rem;   /* 4px  */
+  --dms-space-2: 0.5rem;    /* 8px  */
+  --dms-space-3: 0.75rem;   /* 12px */
+  --dms-space-4: 1rem;      /* 16px */
+  --dms-space-5: 1.25rem;   /* 20px */
+  --dms-space-6: 1.5rem;    /* 24px */
+  --dms-space-8: 2rem;      /* 32px */
+  --dms-space-10: 2.5rem;   /* 40px */
+  --dms-space-12: 3rem;     /* 48px */
+
+  /* Typography */
+  --dms-font: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  --dms-font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+  --dms-text-xs: 0.75rem;
+  --dms-text-sm: 0.875rem;
+  --dms-text-base: 1rem;
+  --dms-text-lg: 1.125rem;
+  --dms-text-xl: 1.25rem;
+  --dms-text-2xl: 1.5rem;
+  --dms-text-3xl: 2rem;
+  --dms-line-height: 1.5;
+
+  /* Radius */
+  --dms-radius: 0px;
+
+  /* Shadow */
+  --dms-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.12);
+  --dms-shadow:    0 2px 6px rgba(0, 0, 0, 0.12);
+  --dms-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.2);
+
+  /* Transitions */
+  --dms-transition: 100ms ease;
+
+  /* Nav height */
+  --dms-nav-height: 3rem;
+
+  /* Sidebar width */
+  --dms-sidebar-width: 16rem;
+}

@@ -1,0 +1,350 @@
+/* =============================================================
+   UTILITIES — Alerts, Badges, Loading, List Items, Misc
+   ============================================================= */
+
+/* ---------------------------------------------------------------
+   MESSAGE / INLINE ALERT
+--------------------------------------------------------------- */
+
+/* Generic message paragraph used across pages */
+#message,
+[id$="-message"],
+[id$="Message"],
+.message {
+  font-size: var(--dms-text-sm);
+  padding: var(--dms-space-3) var(--dms-space-4);
+  margin: var(--dms-space-4) 0 0;
+  border-left: 3px solid var(--dms-border-strong);
+  background-color: var(--dms-surface-2);
+  color: var(--dms-text-secondary);
+  min-height: 0;
+}
+
+#message:empty,
+[id$="-message"]:empty,
+[id$="Message"]:empty,
+.message:empty {
+  display: none;
+}
+
+/* Semantic alert variants */
+.alert {
+  display: flex;
+  gap: var(--dms-space-3);
+  padding: var(--dms-space-4);
+  font-size: var(--dms-text-sm);
+  border-left: 3px solid;
+  margin-bottom: var(--dms-space-4);
+}
+
+.alert-success {
+  background-color: var(--dms-success-bg);
+  border-color: var(--dms-success-border);
+  color: var(--dms-success-text);
+}
+
+.alert-error {
+  background-color: var(--dms-error-bg);
+  border-color: var(--dms-error-border);
+  color: var(--dms-error-text);
+}
+
+.alert-info {
+  background-color: var(--dms-info-bg);
+  border-color: var(--dms-info-border);
+  color: var(--dms-info-text);
+}
+
+/* ---------------------------------------------------------------
+   STATUS BADGE
+--------------------------------------------------------------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--dms-space-1) var(--dms-space-3);
+  font-size: var(--dms-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: 0;
+}
+
+.badge-success {
+  background-color: var(--dms-success-bg);
+  color: var(--dms-success-text);
+}
+
+.badge-danger {
+  background-color: var(--dms-error-bg);
+  color: var(--dms-error-text);
+}
+
+.badge-pending {
+  background-color: #fff8e1;
+  color: #6b4c11;
+}
+
+.badge-neutral {
+  background-color: var(--dms-surface-2);
+  color: var(--dms-text-secondary);
+}
+
+/* ---------------------------------------------------------------
+   LOADING STATE
+--------------------------------------------------------------- */
+
+.loading-text,
+[id]:not([id=""]):empty::before {
+  /* handled per-element, not globally */
+}
+
+/* Subtle shimmer placeholder */
+.skeleton {
+  background: linear-gradient(90deg, var(--dms-surface-2) 25%, var(--dms-bg) 50%, var(--dms-surface-2) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s infinite;
+  height: 1rem;
+  border-radius: 0;
+}
+
+@keyframes skeleton-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ---------------------------------------------------------------
+   RESOURCE ITEM CARD (devices, users, roles, etc.)
+   Replaces the raw div + hr pattern used throughout the pages.
+--------------------------------------------------------------- */
+
+.item-card {
+  background-color: var(--dms-surface);
+  border: 1px solid var(--dms-border);
+  border-left: 3px solid var(--dms-blue);
+  padding: var(--dms-space-5) var(--dms-space-5);
+  margin-bottom: var(--dms-space-4);
+}
+
+.item-card h3 {
+  font-size: var(--dms-text-base);
+  font-weight: 600;
+  margin-bottom: var(--dms-space-3);
+  color: var(--dms-text-primary);
+}
+
+.item-card p {
+  font-size: var(--dms-text-sm);
+  color: var(--dms-text-secondary);
+  margin-bottom: var(--dms-space-2);
+}
+
+.item-card p:last-of-type {
+  margin-bottom: var(--dms-space-4);
+}
+
+.item-card .item-actions {
+  display: flex;
+  gap: var(--dms-space-2);
+  flex-wrap: wrap;
+}
+
+/* ---------------------------------------------------------------
+   STAT / KPI TILE
+--------------------------------------------------------------- */
+
+.stat-tile {
+  background-color: var(--dms-surface);
+  border: 1px solid var(--dms-border);
+  padding: var(--dms-space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--dms-space-2);
+}
+
+.stat-tile .stat-label {
+  font-size: var(--dms-text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dms-text-secondary);
+}
+
+.stat-tile .stat-value {
+  font-size: var(--dms-text-3xl);
+  font-weight: 300;
+  color: var(--dms-text-primary);
+  line-height: 1;
+}
+
+/* ---------------------------------------------------------------
+   GRID
+--------------------------------------------------------------- */
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--dms-space-4);
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--dms-space-4);
+}
+
+/* ---------------------------------------------------------------
+   SPACING HELPERS
+--------------------------------------------------------------- */
+
+.mt-4  { margin-top: var(--dms-space-4); }
+.mt-6  { margin-top: var(--dms-space-6); }
+.mt-8  { margin-top: var(--dms-space-8); }
+.mb-4  { margin-bottom: var(--dms-space-4); }
+.mb-6  { margin-bottom: var(--dms-space-6); }
+
+/* ---------------------------------------------------------------
+   DEVICE IMAGE (device-models, main user view)
+--------------------------------------------------------------- */
+
+.device-img {
+  width: 7rem;
+  height: auto;
+  border: 1px solid var(--dms-border);
+  margin-bottom: var(--dms-space-3);
+}
+
+/* ---------------------------------------------------------------
+   IMPORT SOURCES BUTTON ROW
+--------------------------------------------------------------- */
+
+#importSources {
+  display: flex;
+  gap: var(--dms-space-3);
+  flex-wrap: wrap;
+  align-items: center;
+  padding: var(--dms-space-4) 0;
+}
+
+/* ---------------------------------------------------------------
+   WELCOME / HERO MESSAGE (end-user main.html)
+--------------------------------------------------------------- */
+
+#welcome-message {
+  font-size: var(--dms-text-2xl);
+  font-weight: 300;
+  color: var(--dms-text-primary);
+  margin-bottom: var(--dms-space-6);
+}
+
+/* ---------------------------------------------------------------
+   DASHBOARD TABLE WRAPPER
+--------------------------------------------------------------- */
+
+#device-table-body tr td:first-child {
+  font-family: var(--dms-font-mono);
+  font-size: var(--dms-text-xs);
+  color: var(--dms-text-secondary);
+}
+
+/* ---------------------------------------------------------------
+   SETTINGS CONFIGURATION PANEL
+--------------------------------------------------------------- */
+
+#configuration {
+  background-color: var(--dms-surface);
+  border: 1px solid var(--dms-border);
+  padding: var(--dms-space-6);
+  max-width: 28rem;
+  margin-bottom: var(--dms-space-4);
+}
+
+#configuration h3 {
+  font-size: var(--dms-text-lg);
+  font-weight: 400;
+  margin-bottom: var(--dms-space-6);
+  color: var(--dms-text-primary);
+}
+
+/* ---------------------------------------------------------------
+   EMERGENCY BUTTON (high-contrast warning)
+--------------------------------------------------------------- */
+
+#emergency-button {
+  background-color: var(--dms-danger) !important;
+  color: #ffffff !important;
+  border-color: var(--dms-danger) !important;
+}
+
+#emergency-button:hover {
+  background-color: var(--dms-danger-hover) !important;
+}
+
+/* ---------------------------------------------------------------
+   BACK TO MAIN / BREADCRUMB-STYLE LINK
+--------------------------------------------------------------- */
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dms-space-2);
+  font-size: var(--dms-text-sm);
+  color: var(--dms-blue);
+  margin-bottom: var(--dms-space-6);
+}
+
+/* ---------------------------------------------------------------
+   POLICY / DEVICE OPTIONS (radio list in make-a-request)
+--------------------------------------------------------------- */
+
+#device-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dms-space-3);
+  margin-bottom: var(--dms-space-6);
+}
+
+#device-options h4 {
+  font-size: var(--dms-text-sm);
+  font-weight: 600;
+  color: var(--dms-text-secondary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: var(--dms-space-2);
+}
+
+#device-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--dms-space-2);
+  font-size: var(--dms-text-sm);
+  padding: var(--dms-space-2) 0;
+  cursor: pointer;
+  color: var(--dms-text-primary);
+}
+
+/* ---------------------------------------------------------------
+   LIST (device-groups uses <ul> with <li>)
+--------------------------------------------------------------- */
+
+#device-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dms-space-1);
+  padding: 0;
+  margin: 0;
+}
+
+#device-groups li {
+  display: flex;
+  align-items: center;
+  gap: var(--dms-space-3);
+  padding: var(--dms-space-3) var(--dms-space-4);
+  border: 1px solid var(--dms-border);
+  background-color: var(--dms-surface);
+  font-size: var(--dms-text-sm);
+  color: var(--dms-text-primary);
+}
+
+#device-groups li span {
+  flex: 1;
+}

@@ -1,0 +1,73 @@
+/* =============================================================
+   TABLE STYLES — Carbon-style data tables
+   ============================================================= */
+
+.table-container {
+  overflow-x: auto;
+  border: 1px solid var(--dms-border);
+  margin-bottom: var(--dms-space-6);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--dms-text-sm);
+  background-color: var(--dms-surface);
+}
+
+/* Remove the old border="1" attribute styling */
+table[border] {
+  border: none;
+}
+
+thead {
+  background-color: var(--dms-shell-bg);
+  color: var(--dms-text-on-dark);
+}
+
+thead th {
+  padding: var(--dms-space-3) var(--dms-space-4);
+  text-align: left;
+  font-size: var(--dms-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--dms-shell-border);
+  white-space: nowrap;
+}
+
+tbody tr {
+  border-bottom: 1px solid var(--dms-border);
+  transition: background-color var(--dms-transition);
+}
+
+tbody tr:last-child {
+  border-bottom: none;
+}
+
+tbody tr:hover {
+  background-color: var(--dms-surface-2);
+}
+
+tbody td {
+  padding: var(--dms-space-3) var(--dms-space-4);
+  font-size: var(--dms-text-sm);
+  color: var(--dms-text-primary);
+  vertical-align: middle;
+}
+
+/* Row actions column */
+tbody td:last-child {
+  white-space: nowrap;
+}
+
+/* Zebra rows (optional) */
+.table-striped tbody tr:nth-child(even) {
+  background-color: var(--dms-bg);
+}
+
+/* Compact variant */
+.table-compact thead th,
+.table-compact tbody td {
+  padding: var(--dms-space-2) var(--dms-space-3);
+}

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Roles — DMS</title>
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+
+  <body>
+    <nav>
+      <h1>Device Management System</h1>
+      <ul>
+        <li><a href="./main.html">Dashboard</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <div class="page-header">
+        <h1>User Roles</h1>
+      </div>
+
+      <!-- New Role -->
+      <div class="card">
+        <div class="card-title">New Role</div>
+        <form id="roleForm" class="form-full">
+          <div class="field">
+            <label for="name">Role Name</label>
+            <input type="text" id="name" required />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Create Role</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Existing Roles -->
+      <div class="card">
+        <div class="card-title">Roles</div>
+        <div id="rolesList"></div>
+      </div>
+
+      <!-- Edit Role Popup -->
+      <div id="editModal" hidden>
+        <h2>Edit Role</h2>
+
+        <form id="editForm" class="form-full">
+          <input type="hidden" id="editId" />
+
+          <div class="field">
+            <label for="editName">Role Name</label>
+            <input type="text" id="editName" required />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" id="cancelEdit" class="btn btn-ghost">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <script>
+      const ROLES_URL = "http://localhost:5000/api/roles";
+
+      document.addEventListener("DOMContentLoaded", function () {
+        loadRoles();
+      });
+
+      /*
+       * Create Role
+       */
+
+      document
+        .getElementById("roleForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const data = {
+            name: document.getElementById("name").value,
+          };
+
+          const response = await fetch(ROLES_URL, {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify(data),
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            alert(result.message || "Failed to create role.");
+
+            return;
+          }
+
+          document.getElementById("roleForm").reset();
+
+          await loadRoles();
+        });
+
+      /*
+       * Load Roles
+       */
+
+      async function loadRoles() {
+        const response = await fetch(ROLES_URL);
+
+        if (!response.ok) {
+          alert("Failed to load roles.");
+
+          return;
+        }
+
+        const roles = await response.json();
+
+        const list = document.getElementById("rolesList");
+
+        list.innerHTML = "";
+
+        if (roles.length === 0) {
+          list.innerHTML = "<p>No roles found.</p>";
+
+          return;
+        }
+
+        roles.forEach((role) => {
+          const item = document.createElement("div");
+
+          item.innerHTML = `
+
+                        <h3>
+                            ${role.name}
+                        </h3>
+
+                        <p>
+                            <strong>
+                                ID:
+                            </strong>
+
+                            ${role.id}
+                        </p>
+
+                        <button
+                            onclick='editRole(${JSON.stringify(role)})'
+                        >
+                            Edit
+                        </button>
+
+                        <button
+                            onclick="deleteRole(${role.id})"
+                        >
+                            Delete
+                        </button>
+
+                        <hr>
+
+                    `;
+
+          list.appendChild(item);
+        });
+      }
+
+      /*
+       * Open Edit Role Popup
+       */
+
+      function editRole(role) {
+        document.getElementById("editId").value = role.id;
+
+        document.getElementById("editName").value = role.name;
+
+        document.getElementById("editModal").hidden = false;
+      }
+
+      /*
+       * Save Edited Role
+       */
+
+      document
+        .getElementById("editForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const id = document.getElementById("editId").value;
+
+          const data = {
+            name: document.getElementById("editName").value,
+          };
+
+          const response = await fetch(`${ROLES_URL}/${id}`, {
+            method: "PUT",
+
+            headers: {
+              "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify(data),
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            alert(result.message || "Failed to update role.");
+
+            return;
+          }
+
+          document.getElementById("editModal").hidden = true;
+
+          await loadRoles();
+        });
+
+      /*
+       * Cancel Editing
+       */
+
+      document
+        .getElementById("cancelEdit")
+        .addEventListener("click", function () {
+          document.getElementById("editModal").hidden = true;
+        });
+
+      /*
+       * Delete Role
+       */
+
+      async function deleteRole(id) {
+        const confirmed = confirm("Are you sure you want to delete this role?");
+
+        if (!confirmed) {
+          return;
+        }
+
+        const response = await fetch(`${ROLES_URL}/${id}`, {
+          method: "DELETE",
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          alert(result.message || "Failed to delete role.");
+
+          return;
+        }
+
+        await loadRoles();
+      }
+    </script>
+  </body>
+</html>

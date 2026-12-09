@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Initial Setup — DMS</title>
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+
+  <body>
+    <nav>
+      <h1>Device Management System</h1>
+    </nav>
+
+    <div class="auth-container">
+      <div class="auth-card">
+        <h2>Initial Setup</h2>
+        <p style="margin-bottom: var(--dms-space-6); font-size: var(--dms-text-sm);">Create the first admin account. You can create additional admins later.</p>
+
+        <form id="auth-form">
+          <div class="field">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required placeholder="Display name" />
+          </div>
+
+          <div class="field">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" required placeholder="Your name" />
+          </div>
+
+          <div class="field">
+            <label for="email">Email (Used for login)</label>
+            <input type="email" id="email" name="email" required placeholder="admin@example.com" />
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required />
+          </div>
+
+          <div class="field">
+            <label for="confirm-password">Confirm Password</label>
+            <input type="password" id="confirm-password" name="confirm-password" required />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Create Admin</button>
+          </div>
+
+          <p id="message" class="mt-4"></p>
+        </form>
+      </div>
+    </div>
+
+    <footer>Device Management System</footer>
+
+    <script>
+      const form = document.getElementById("auth-form");
+      const message = document.getElementById("message");
+
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const username = document.getElementById("username").value;
+        const name = document.getElementById("name").value;
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+        const confirmPassword =
+          document.getElementById("confirm-password").value;
+
+        // Check passwords
+        if (password !== confirmPassword) {
+          message.textContent = "Passwords do not match.";
+          return;
+        }
+
+        try {
+          const response = await fetch("http://localhost:5000/api/users", {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify({
+              username: username,
+              name: name,
+              email: email,
+              password: password,
+              role_id: 1,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            message.textContent =
+              data.message || "Failed to create admin user.";
+            return;
+          }
+
+          message.textContent = "Admin user created successfully!";
+
+          form.reset();
+
+          window.location.href = "/index.html";
+        } catch (error) {
+          console.error(error);
+
+          message.textContent = "Unable to connect to the server.";
+        }
+      });
+    </script>
+  </body>
+</html>

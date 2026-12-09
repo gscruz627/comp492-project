@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Devices — DMS</title>
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+
+  <body>
+    <nav>
+      <h1>Device Management System</h1>
+      <ul>
+        <li><a href="./main.html">Dashboard</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <div class="page-header">
+        <h1>Devices</h1>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Import Devices</div>
+        <div id="importSources">Loading available import sources...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">New Device</div>
+        <form id="deviceForm" class="form-full">
+          <div class="field">
+            <label for="deviceModel">Device Model</label>
+            <select id="deviceModel" required>
+              <option value="">Select a device model</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="serialNumber">Serial Number</label>
+            <input type="text" id="serialNumber" required />
+          </div>
+
+          <div class="field">
+            <label for="specs">Specs</label>
+            <textarea id="specs" placeholder="Optional hardware specs..."></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Create Device</button>
+          </div>
+        </form>
+        <p id="message" class="mt-4"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Existing Devices</div>
+        <div id="devices">Loading...</div>
+      </div>
+
+      <div id="editModal" style="display: none">
+        <h2>Edit Device</h2>
+
+        <form id="editDeviceForm" class="form-full">
+          <input type="hidden" id="editDeviceId" />
+
+          <div class="field">
+            <label for="editDeviceModel">Device Model</label>
+            <select id="editDeviceModel" required></select>
+          </div>
+
+          <div class="field">
+            <label for="editSerialNumber">Serial Number</label>
+            <input type="text" id="editSerialNumber" required />
+          </div>
+
+          <div class="field">
+            <label for="editSpecs">Specs</label>
+            <textarea id="editSpecs"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <button type="button" class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <script>
+      const DEVICES_URL = "http://localhost:5000/api/devices";
+
+      const DEVICE_MODELS_URL = "http://localhost:5000/api/device-models";
+
+      const IMPORT_SOURCES_URL = "http://localhost:5000/api/import-sources";
+
+      let deviceModels = [];
+
+      function getHeaders() {
+        const token = localStorage.getItem("access-token");
+
+        const headers = {};
+
+        if (token) {
+          headers["Authorization"] = `Bearer ${token}`;
+        }
+
+        return headers;
+      }
+
+      /* =========================================================
+   IMPORT SOURCES
+   ========================================================= */
+
+      async function loadImportSources() {
+        const container = document.getElementById("importSources");
+
+        container.innerHTML = "Loading available import sources...";
+
+        try {
+          const response = await fetch(IMPORT_SOURCES_URL, {
+            headers: getHeaders(),
+          });
+
+          if (!response.ok) {
+            container.innerHTML = "Unable to load import sources.";
+
+            return;
+          }
+
+          const sources = await response.json();
+
+          container.innerHTML = "";
+
+          /*
+           * CSV is ALWAYS available.
+           */
+
+          const csvButton = document.createElement("button");
+
+          csvButton.innerText = "Import CSV";
+
+          csvButton.addEventListener("click", importCSV);
+
+          container.appendChild(csvButton);
+
+          /*
+           * External sources only appear
+           * if they are configured.
+           */
+
+          sources.forEach((source) => {
+            if (!source.enabled) {
+              return;
+            }
+
+            const button = document.createElement("button");
+
+            button.innerText = `Import ${source.name}`;
+
+            button.style.marginLeft = "10px";
+
+            button.addEventListener("click", () => importFromSource(source.id));
+
+            container.appendChild(button);
+          });
+
+          if (sources.length === 0) {
+            const text = document.createElement("p");
+
+            text.innerText =
+              "No external import sources are configured. CSV import is available.";
+
+            container.appendChild(text);
+          }
+        } catch (error) {
+          console.error(error);
+
+          container.innerHTML = "Failed to load import sources.";
+        }
+      }
+
+      /*
+       * Import from LDAP, Jamf, Intune, etc.
+       */
+
+      async function importFromSource(sourceId) {
+        if (!confirm("Import devices from this source?")) {
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            `${IMPORT_SOURCES_URL}/${sourceId}/import`,
+            {
+              method: "POST",
+              headers: getHeaders(),
+            },
+          );
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            alert(result.message || "Import failed.");
+
+            return;
+          }
+
+          alert(result.message || "Import completed.");
+
+          await loadDevices();
+
+          await loadDeviceModels();
+        } catch (error) {
+          console.error(error);
+
+          alert("An error occurred during import.");
+        }
+      }
+
+      /*
+       * CSV import
+       */
+
+      function importCSV() {
+        const input = document.createElement("input");
+
+        input.type = "file";
+
+        input.accept = ".csv,text/csv";
+
+        input.addEventListener("change", async function () {
+          if (!input.files.length) {
+            return;
+          }
+
+          const file = input.files[0];
+
+          const formData = new FormData();
+
+          formData.append("file", file);
+
+          try {
+            const token = localStorage.getItem("access-token");
+
+            const headers = {};
+
+            if (token) {
+              headers["Authorization"] = `Bearer ${token}`;
+            }
+
+            const response = await fetch(`${IMPORT_SOURCES_URL}/csv/import`, {
+              method: "POST",
+              headers: headers,
+              body: formData,
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+              alert(result.message || "CSV import failed.");
+
+              return;
+            }
+
+            alert(result.message || "CSV import completed.");
+
+            await loadDevices();
+
+            await loadDeviceModels();
+          } catch (error) {
+            console.error(error);
+
+            alert("An error occurred while importing the CSV.");
+          }
+        });
+
+        input.click();
+      }
+
+      /* =========================================================
+   DEVICE MODELS
+   ========================================================= */
+
+      async function loadDeviceModels() {
+        const response = await fetch(DEVICE_MODELS_URL, {
+          headers: getHeaders(),
+        });
+
+        if (!response.ok) {
+          document.getElementById("message").innerText =
+            "Failed to load device models.";
+
+          return;
+        }
+
+        deviceModels = await response.json();
+
+        populateDeviceModelSelects();
+      }
+
+      function populateDeviceModelSelects() {
+        const createSelect = document.getElementById("deviceModel");
+
+        const editSelect = document.getElementById("editDeviceModel");
+
+        createSelect.innerHTML =
+          '<option value="">Select a device model</option>';
+
+        editSelect.innerHTML = "";
+
+        deviceModels.forEach((model) => {
+          const option = document.createElement("option");
+
+          option.value = model.id;
+
+          option.textContent = `${model.brand} ${model.model}`;
+
+          createSelect.appendChild(option);
+
+          const editOption = document.createElement("option");
+
+          editOption.value = model.id;
+
+          editOption.textContent = `${model.brand} ${model.model}`;
+
+          editSelect.appendChild(editOption);
+        });
+      }
+
+      /* =========================================================
+   DEVICES
+   ========================================================= */
+
+      async function loadDevices() {
+        const response = await fetch(DEVICES_URL, {
+          headers: getHeaders(),
+        });
+
+        if (!response.ok) {
+          document.getElementById("devices").innerText =
+            "Failed to load devices.";
+
+          return;
+        }
+
+        const devices = await response.json();
+
+        renderDevices(devices);
+      }
+
+      function renderDevices(devices) {
+        const container = document.getElementById("devices");
+
+        container.innerHTML = "";
+
+        if (devices.length === 0) {
+          container.innerHTML = "<p>No devices found.</p>";
+
+          return;
+        }
+
+        devices.forEach((device) => {
+          const div = document.createElement("div");
+
+          div.innerHTML = `
+
+            <h3>
+                ${escapeHtml(device.model || "Unknown Model")}
+            </h3>
+
+            <p>
+                Device ID:
+                ${device.id}
+            </p>
+
+            <p>
+                Serial Number:
+                ${escapeHtml(device.serial_number)}
+            </p>
+
+            <p>
+                Specs:
+                ${escapeHtml(device.specs || "")}
+            </p>
+
+            <button
+                onclick="openEditModal(${device.id})">
+                Edit
+            </button>
+
+            <button
+                onclick="deleteDevice(${device.id})">
+                Delete
+            </button>
+
+            <hr>
+        `;
+
+          container.appendChild(div);
+        });
+      }
+
+      /* =========================================================
+   CREATE DEVICE
+   ========================================================= */
+
+      document
+        .getElementById("deviceForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const modelId = document.getElementById("deviceModel").value;
+
+          const serialNumber = document.getElementById("serialNumber").value;
+
+          const specs = document.getElementById("specs").value;
+
+          const response = await fetch(DEVICES_URL, {
+            method: "POST",
+
+            headers: {
+              ...getHeaders(),
+              "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify({
+              model_id: Number(modelId),
+
+              serial_number: serialNumber,
+
+              specs: specs,
+            }),
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            document.getElementById("message").innerText =
+              result.message || "Failed to create device.";
+
+            return;
+          }
+
+          document.getElementById("message").innerText = "Device created.";
+
+          document.getElementById("deviceForm").reset();
+
+          await loadDevices();
+        });
+
+      /* =========================================================
+   EDIT DEVICE
+   ========================================================= */
+
+      async function openEditModal(deviceId) {
+        const response = await fetch(`${DEVICES_URL}/${deviceId}`, {
+          headers: getHeaders(),
+        });
+
+        if (!response.ok) {
+          alert("Failed to load device.");
+
+          return;
+        }
+
+        const device = await response.json();
+
+        document.getElementById("editDeviceId").value = device.id;
+
+        document.getElementById("editDeviceModel").value = device.model_id;
+
+        document.getElementById("editSerialNumber").value =
+          device.serial_number;
+
+        document.getElementById("editSpecs").value = device.specs || "";
+
+        document.getElementById("editModal").style.display = "block";
+      }
+
+      function closeEditModal() {
+        document.getElementById("editModal").style.display = "none";
+      }
+
+      document
+        .getElementById("editDeviceForm")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const deviceId = document.getElementById("editDeviceId").value;
+
+          const response = await fetch(`${DEVICES_URL}/${deviceId}`, {
+            method: "PUT",
+
+            headers: {
+              ...getHeaders(),
+              "Content-Type": "application/json",
+            },
+
+            body: JSON.stringify({
+              model_id: Number(
+                document.getElementById("editDeviceModel").value,
+              ),
+
+              serial_number: document.getElementById("editSerialNumber").value,
+
+              specs: document.getElementById("editSpecs").value,
+            }),
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            alert(result.message || "Failed to update device.");
+
+            return;
+          }
+
+          closeEditModal();
+
+          await loadDevices();
+        });
+
+      /* =========================================================
+   DELETE DEVICE
+   ========================================================= */
+
+      async function deleteDevice(deviceId) {
+        if (!confirm("Delete this device?")) {
+          return;
+        }
+
+        const response = await fetch(`${DEVICES_URL}/${deviceId}`, {
+          method: "DELETE",
+          headers: getHeaders(),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          alert(result.message || "Failed to delete device.");
+
+          return;
+        }
+
+        await loadDevices();
+      }
+
+      /* =========================================================
+   HELPERS
+   ========================================================= */
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      /* =========================================================
+   INITIAL LOAD
+   ========================================================= */
+
+      loadImportSources();
+      loadDeviceModels();
+      loadDevices();
+    </script>
+  </body>
+</html>

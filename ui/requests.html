@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Requests — DMS</title>
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+  <body>
+    <nav>
+      <h1>Device Management System</h1>
+      <ul>
+        <li><a href="./main.html">Dashboard</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <div class="page-header">
+        <h1>Requests</h1>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Emergency Requests</div>
+        <div id="emergencyRequestsList">
+          <p>Loading emergency requests...</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Regular Requests</div>
+        <div id="regularRequestsList">
+          <p>Loading regular requests...</p>
+        </div>
+      </div>
+
+      <!-- Edit Request Popup -->
+      <div id="editModal" hidden>
+        <h2>Edit Request</h2>
+
+        <p><strong>Request #</strong> <span id="editRequestId"></span></p>
+        <p><strong>Request Type:</strong> <span id="editRequestType"></span></p>
+        <p><strong>User:</strong> <span id="editUser"></span></p>
+        <p><strong>Device Model:</strong> <span id="editDeviceModel"></span></p>
+
+        <div class="field mt-4">
+          <label for="editComments">Comments</label>
+          <textarea id="editComments" rows="5"></textarea>
+        </div>
+
+        <div class="form-actions mt-4">
+          <button type="button" id="acceptRequest" class="btn btn-primary">
+            Accept
+          </button>
+          <button type="button" id="denyRequest" class="btn btn-danger">
+            Deny
+          </button>
+          <button type="button" id="cancelEdit" class="btn btn-ghost">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const API_URL = "http://localhost:5000/api";
+
+      let users = [];
+      let deviceModels = [];
+      let currentRequest = null;
+
+      document.addEventListener("DOMContentLoaded", async function () {
+        await loadUsers();
+        await loadDeviceModels();
+        await loadRequests();
+      });
+
+      async function loadUsers() {
+        try {
+          const response = await fetch(`${API_URL}/users`);
+
+          if (!response.ok) {
+            throw new Error("Failed to load users");
+          }
+
+          users = await response.json();
+        } catch (error) {
+          console.error(error);
+        }
+      }
+
+      async function loadDeviceModels() {
+        try {
+          const response = await fetch(`${API_URL}/device-models`);
+
+          if (!response.ok) {
+            throw new Error("Failed to load device models");
+          }
+
+          deviceModels = await response.json();
+        } catch (error) {
+          console.error(error);
+        }
+      }
+
+      async function loadRequests() {
+        try {
+          const response = await fetch(`${API_URL}/requests`);
+
+          if (!response.ok) {
+            throw new Error("Failed to load requests");
+          }
+
+          const requests = await response.json();
+
+          const emergencyRequests = requests.filter(function (req) {
+            return req.emergency === true;
+          });
+
+          const regularRequests = requests.filter(function (req) {
+            return req.emergency !== true;
+          });
+
+          displayRequests(emergencyRequests, "emergencyRequestsList");
+
+          displayRequests(regularRequests, "regularRequestsList");
+        } catch (error) {
+          console.error(error);
+
+          document.getElementById("emergencyRequestsList").innerHTML =
+            "<p>Unable to load emergency requests.</p>";
+
+          document.getElementById("regularRequestsList").innerHTML =
+            "<p>Unable to load regular requests.</p>";
+        }
+      }
+
+      function getUser(userId) {
+        return users.find(function (user) {
+          return user.id === userId;
+        });
+      }
+
+      function getDeviceModel(deviceModelId) {
+        return deviceModels.find(function (model) {
+          return model.id === deviceModelId;
+        });
+      }
+
+      function getRequestStatus(request) {
+        if (request.completed === null) {
+          return "Pending";
+        }
+
+        if (request.completed === true) {
+          return "Accepted";
+        }
+
+        return "Denied";
+      }
+
+      function displayRequests(requests, containerId) {
+        const container = document.getElementById(containerId);
+
+        container.innerHTML = "";
+
+        if (requests.length === 0) {
+          container.innerHTML = "<p>No requests found.</p>";
+
+          return;
+        }
+
+        requests.forEach(function (req) {
+          const user = getUser(req.user_id);
+
+          const deviceModel = getDeviceModel(req.device_model_id);
+
+          const status = getRequestStatus(req);
+
+          const requestElement = document.createElement("div");
+
+          requestElement.innerHTML = `
+
+                    <h3>
+                        Request #${req.id}
+                    </h3>
+
+                    <p>
+                        <strong>User:</strong>
+                        ${
+                          user
+                            ? `${user.name} (${user.username})`
+                            : `User #${req.user_id}`
+                        }
+                    </p>
+
+                    <p>
+                        <strong>Device Model:</strong>
+                        ${
+                          deviceModel
+                            ? `${deviceModel.brand} ${deviceModel.model}`
+                            : `Device Model #${req.device_model_id}`
+                        }
+                    </p>
+
+                    
+
+                    <p>
+                        <strong>Comments:</strong>
+                        ${req.comments ? req.comments : "None"}
+                    </p>
+
+                    <button
+                        type="button"
+                        onclick="editRequest(${req.id})"
+                    >
+                        Edit
+                    </button>
+
+                    <button
+                        type="button"
+                        onclick="deleteRequest(${req.id})"
+                    >
+                        Delete
+                    </button>
+
+                    <hr>
+                `;
+
+          container.appendChild(requestElement);
+        });
+      }
+
+      async function editRequest(requestId) {
+        try {
+          const response = await fetch(`${API_URL}/requests`);
+
+          if (!response.ok) {
+            throw new Error("Failed to load requests");
+          }
+
+          const requests = await response.json();
+
+          const request = requests.find(function (req) {
+            return req.id === requestId;
+          });
+
+          if (!request) {
+            alert("Request not found.");
+
+            return;
+          }
+
+          currentRequest = request;
+
+          const user = getUser(request.user_id);
+
+          const deviceModel = getDeviceModel(request.device_model_id);
+
+          document.getElementById("editRequestId").textContent = request.id;
+
+          document.getElementById("editRequestType").textContent =
+            request.emergency ? "Emergency" : "Regular";
+
+          document.getElementById("editUser").textContent = user
+            ? `${user.name} (${user.username})`
+            : `User #${request.user_id}`;
+
+          document.getElementById("editDeviceModel").textContent = deviceModel
+            ? `${deviceModel.brand} ${deviceModel.model}`
+            : `Device Model #${request.device_model_id}`;
+
+          document.getElementById("editStatus").textContent =
+            getRequestStatus(request);
+
+          document.getElementById("editComments").value =
+            request.comments || "";
+
+          document.getElementById("editModal").hidden = false;
+        } catch (error) {
+          console.error(error);
+
+          alert("Unable to load request.");
+        }
+      }
+
+      async function updateRequest(completed) {
+        if (!currentRequest) {
+          return;
+        }
+
+        const comments = document.getElementById("editComments").value;
+
+        try {
+          const response = await fetch(
+            `${API_URL}/requests/${currentRequest.id}`,
+            {
+              method: "PUT",
+
+              headers: {
+                "Content-Type": "application/json",
+              },
+
+              body: JSON.stringify({
+                completed: completed,
+                comments: comments,
+              }),
+            },
+          );
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            alert(result.message || "Failed to update request.");
+
+            return;
+          }
+
+          closeEditModal();
+
+          await loadRequests();
+        } catch (error) {
+          console.error(error);
+
+          alert("Unable to update request.");
+        }
+      }
+
+      async function deleteRequest(requestId) {
+        const confirmed = confirm(
+          "Are you sure you want to delete this request?",
+        );
+
+        if (!confirmed) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_URL}/requests/${requestId}`, {
+            method: "DELETE",
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            alert(result.message || "Failed to delete request.");
+
+            return;
+          }
+
+          await loadRequests();
+        } catch (error) {
+          console.error(error);
+
+          alert("Unable to delete request.");
+        }
+      }
+
+      document
+        .getElementById("acceptRequest")
+        .addEventListener("click", function () {
+          updateRequest(true);
+        });
+
+      document
+        .getElementById("denyRequest")
+        .addEventListener("click", function () {
+          updateRequest(false);
+        });
+
+      document
+        .getElementById("cancelEdit")
+        .addEventListener("click", function () {
+          closeEditModal();
+        });
+
+      function closeEditModal() {
+        currentRequest = null;
+
+        document.getElementById("editComments").value = "";
+
+        document.getElementById("editModal").hidden = true;
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings — DMS</title>
+    <link rel="stylesheet" href="./css/app.css" />
+  </head>
+  <body>
+    <nav>
+      <h1>Device Management System</h1>
+      <ul>
+        <li><a href="./main.html">Dashboard</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <div class="page-header">
+        <h1>Settings</h1>
+      </div>
+
+      <p>Configure the external systems that can be used to import devices.</p>
+
+      <div class="card">
+        <div class="card-title">Configured Import Sources</div>
+        <div id="sources">Loading...</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Add Import Source</div>
+
+        <div class="field" style="max-width: 28rem;">
+          <label for="sourceType">Source Type</label>
+          <select id="sourceType" onchange="showConfiguration()">
+            <option value="">Select a source</option>
+            <option value="ldap">LDAP / Active Directory</option>
+            <option value="jamf">Jamf Pro</option>
+            <option value="intune">Microsoft Intune</option>
+          </select>
+        </div>
+
+        <div id="configuration" class="mt-6"></div>
+
+        <div class="form-actions mt-4">
+          <button class="btn btn-primary" onclick="saveSource()">Save Source</button>
+          <button class="btn btn-secondary" onclick="testNewSource()">Test Connection</button>
+        </div>
+
+        <p id="message" class="mt-4"></p>
+      </div>
+    </main>
+
+    <script>
+      const API_URL = "http://localhost:5000/api/import-sources";
+
+      let editingSourceId = null;
+      let configuredSources = [];
+
+      function getHeaders() {
+        const token = localStorage.getItem("access-token");
+
+        const headers = {
+          "Content-Type": "application/json",
+        };
+
+        if (token) {
+          headers["Authorization"] = `Bearer ${token}`;
+        }
+
+        return headers;
+      }
+
+      async function loadSources() {
+        const response = await fetch(API_URL, {
+          headers: getHeaders(),
+        });
+
+        if (!response.ok) {
+          document.getElementById("sources").innerText =
+            "Failed to load import sources.";
+          return;
+        }
+
+        configuredSources = await response.json();
+
+        renderSources();
+      }
+
+      function renderSources() {
+        const container = document.getElementById("sources");
+
+        container.innerHTML = "";
+
+        if (configuredSources.length === 0) {
+          container.innerHTML =
+            "<p>No external import sources are configured.</p>";
+          return;
+        }
+
+        configuredSources.forEach((source) => {
+          const div = document.createElement("div");
+
+          div.innerHTML = `
+            <h3>${escapeHtml(source.name)}</h3>
+
+            <p>
+                Type:
+                ${escapeHtml(source.type)}
+            </p>
+
+            <p>
+                Status:
+                ${source.enabled ? "Enabled" : "Disabled"}
+            </p>
+
+            <button onclick="editSource(${source.id})">
+                Edit
+            </button>
+
+            <button onclick="testSource(${source.id})">
+                Test Connection
+            </button>
+
+            <button onclick="deleteSource(${source.id})">
+                Delete
+            </button>
+
+            <hr>
+        `;
+
+          container.appendChild(div);
+        });
+      }
+
+      function showConfiguration(source = null) {
+        const type = source
+          ? source.type
+          : document.getElementById("sourceType").value;
+
+        const container = document.getElementById("configuration");
+
+        container.innerHTML = "";
+
+        if (!type) {
+          return;
+        }
+
+        if (type === "ldap") {
+          container.innerHTML = `
+
+            <h3>LDAP / Active Directory</h3>
+
+            <label>Name:</label>
+            <input
+                type="text"
+                id="sourceName"
+                placeholder="Active Directory"
+            >
+
+            <br><br>
+
+            <label>Server / Host:</label>
+            <input
+                type="text"
+                id="ldapServer"
+                placeholder="dc.example.com"
+            >
+
+            <br><br>
+
+            <label>Port:</label>
+            <input
+                type="number"
+                id="ldapPort"
+                value="389"
+            >
+
+            <br><br>
+
+            <label>
+                <input
+                    type="checkbox"
+                    id="ldapSsl"
+                >
+                Use SSL
+            </label>
+
+            <br><br>
+
+            <label>Base DN:</label>
+            <input
+                type="text"
+                id="ldapBaseDn"
+                placeholder="DC=example,DC=com"
+            >
+
+            <br><br>
+
+            <label>Username:</label>
+            <input
+                type="text"
+                id="ldapUsername"
+                placeholder="administrator@example.com"
+            >
+
+            <br><br>
+
+            <label>Password:</label>
+            <input
+                type="password"
+                id="ldapPassword"
+            >
+
+        `;
+
+          if (source) {
+            document.getElementById("sourceName").value = source.name || "";
+
+            document.getElementById("ldapServer").value =
+              source.configuration.server || "";
+
+            document.getElementById("ldapPort").value =
+              source.configuration.port || 389;
+
+            document.getElementById("ldapSsl").checked =
+              source.configuration.ssl || false;
+
+            document.getElementById("ldapBaseDn").value =
+              source.configuration.base_dn || "";
+
+            document.getElementById("ldapUsername").value =
+              source.configuration.username || "";
+
+            document.getElementById("ldapPassword").value = "";
+          }
+        }
+
+        if (type === "jamf") {
+          container.innerHTML = `
+
+            <h3>Jamf Pro</h3>
+
+            <label>Name:</label>
+            <input
+                type="text"
+                id="sourceName"
+                placeholder="Jamf Pro"
+            >
+
+            <br><br>
+
+            <label>Jamf URL:</label>
+            <input
+                type="text"
+                id="jamfUrl"
+                placeholder="https://company.jamfcloud.com"
+            >
+
+            <br><br>
+
+            <label>Client ID:</label>
+            <input
+                type="text"
+                id="jamfClientId"
+            >
+
+            <br><br>
+
+            <label>Client Secret:</label>
+            <input
+                type="password"
+                id="jamfClientSecret"
+            >
+
+        `;
+
+          if (source) {
+            document.getElementById("sourceName").value = source.name || "";
+
+            document.getElementById("jamfUrl").value =
+              source.configuration.url || "";
+
+            document.getElementById("jamfClientId").value =
+              source.configuration.client_id || "";
+
+            document.getElementById("jamfClientSecret").value = "";
+          }
+        }
+
+        if (type === "intune") {
+          container.innerHTML = `
+
+            <h3>Microsoft Intune</h3>
+
+            <p>
+                Intune uses Microsoft Graph.
+                There is no custom device server or port.
+            </p>
+
+            <label>Name:</label>
+            <input
+                type="text"
+                id="sourceName"
+                placeholder="Microsoft Intune"
+            >
+
+            <br><br>
+
+            <label>Tenant ID:</label>
+            <input
+                type="text"
+                id="intuneTenantId"
+                placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+            >
+
+            <br><br>
+
+            <label>Client ID:</label>
+            <input
+                type="text"
+                id="intuneClientId"
+                placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+            >
+
+            <br><br>
+
+            <label>Client Secret:</label>
+            <input
+                type="password"
+                id="intuneClientSecret"
+            >
+
+        `;
+
+          if (source) {
+            document.getElementById("sourceName").value = source.name || "";
+
+            document.getElementById("intuneTenantId").value =
+              source.configuration.tenant_id || "";
+
+            document.getElementById("intuneClientId").value =
+              source.configuration.client_id || "";
+
+            document.getElementById("intuneClientSecret").value = "";
+          }
+        }
+      }
+
+      function getConfiguration() {
+        const type = document.getElementById("sourceType").value;
+
+        if (type === "ldap") {
+          return {
+            server: document.getElementById("ldapServer").value,
+
+            port: Number(document.getElementById("ldapPort").value),
+
+            ssl: document.getElementById("ldapSsl").checked,
+
+            base_dn: document.getElementById("ldapBaseDn").value,
+
+            username: document.getElementById("ldapUsername").value,
+
+            password: document.getElementById("ldapPassword").value,
+          };
+        }
+
+        if (type === "jamf") {
+          return {
+            url: document.getElementById("jamfUrl").value,
+
+            client_id: document.getElementById("jamfClientId").value,
+
+            client_secret: document.getElementById("jamfClientSecret").value,
+          };
+        }
+
+        if (type === "intune") {
+          return {
+            tenant_id: document.getElementById("intuneTenantId").value,
+
+            client_id: document.getElementById("intuneClientId").value,
+
+            client_secret: document.getElementById("intuneClientSecret").value,
+          };
+        }
+
+        return {};
+      }
+
+      async function saveSource() {
+        const type = document.getElementById("sourceType").value;
+
+        if (!type) {
+          showMessage("Select a source type first.");
+          return;
+        }
+
+        const name = document.getElementById("sourceName").value;
+
+        const configuration = getConfiguration();
+
+        const body = {
+          name: name,
+          type: type,
+          enabled: true,
+          configuration: configuration,
+        };
+
+        let url = API_URL;
+        let method = "POST";
+
+        if (editingSourceId) {
+          url = `${API_URL}/${editingSourceId}`;
+          method = "PUT";
+        }
+
+        const response = await fetch(url, {
+          method: method,
+          headers: getHeaders(),
+          body: JSON.stringify(body),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          showMessage(result.message || "Failed to save source.");
+          return;
+        }
+
+        showMessage("Import source saved.");
+
+        editingSourceId = null;
+
+        document.getElementById("sourceType").value = "";
+        document.getElementById("configuration").innerHTML = "";
+
+        await loadSources();
+      }
+
+      async function testNewSource() {
+        const type = document.getElementById("sourceType").value;
+
+        if (!type) {
+          showMessage("Select a source type first.");
+          return;
+        }
+
+        const body = {
+          name: document.getElementById("sourceName").value,
+
+          type: type,
+
+          configuration: getConfiguration(),
+        };
+
+        const response = await fetch(`${API_URL}/test`, {
+          method: "POST",
+          headers: getHeaders(),
+          body: JSON.stringify(body),
+        });
+
+        const result = await response.json();
+
+        showMessage(
+          result.message ||
+            (response.ok ? "Connection successful." : "Connection failed."),
+        );
+      }
+
+      async function testSource(id) {
+        const response = await fetch(`${API_URL}/${id}/test`, {
+          method: "POST",
+          headers: getHeaders(),
+        });
+
+        const result = await response.json();
+
+        showMessage(
+          result.message ||
+            (response.ok ? "Connection successful." : "Connection failed."),
+        );
+      }
+
+      async function editSource(id) {
+        const source = configuredSources.find((s) => s.id === id);
+
+        if (!source) {
+          return;
+        }
+
+        editingSourceId = id;
+
+        document.getElementById("sourceType").value = source.type;
+
+        showConfiguration(source);
+
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth",
+        });
+      }
+
+      async function deleteSource(id) {
+        if (!confirm("Delete this import source?")) {
+          return;
+        }
+
+        const response = await fetch(`${API_URL}/${id}`, {
+          method: "DELETE",
+          headers: getHeaders(),
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          showMessage(result.message || "Failed to delete source.");
+          return;
+        }
+
+        showMessage("Import source deleted.");
+
+        await loadSources();
+      }
+
+      function showMessage(message) {
+        document.getElementById("message").innerText = message;
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      loadSources();
+    </script>
+  </body>
+</html>
